@@ -624,17 +624,23 @@ function renderMissionCards(target,limited){
 }
 
 function openSubmitMission(missionId){
-  const m = db.missions.find(x=>x.id===missionId); const u = me(); if(!m||!u) return;
-  if(u.done.includes(m.id)) return toast('Sudah disetujui.');
-  if(db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
-  if(Number(m.used)>=Number(m.limit)) return toast('Kuota habis.');
+  const mission = db.missions.find(x=>x.id===missionId); 
+  const user = me(); 
+  if(!mission || !user) return;
+  
+  if(user.done.includes(mission.id)) return toast('Sudah disetujui.');
+  if(db.submissions.some(s=>s.user===user.username && s.missionId===mission.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
+  if(Number(mission.used)>=Number(mission.limit)) return toast('Kuota habis.');
+
+  const oldModal = document.querySelector('.modal-bg');
+  if(oldModal) oldModal.remove();
 
   const modal = document.createElement('div');
   modal.className='modal-bg';
   modal.innerHTML = `
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:authIn .3s cubic-bezier(.2,.9,.3,1)">
       <h3 style="margin-top:0">Upload Bukti Misi</h3>
-      <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(m.title)}</strong><br>Hadiah: <strong>+${m.points} poin</strong></p>
+      <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(mission.title)}</strong><br>Hadiah: <strong>+${mission.points} poin</strong></p>
       <div class="field">
         <label>Gambar bukti (wajib)</label>
         <input type="file" id="proofFile" accept="image/*">
@@ -668,7 +674,7 @@ function openSubmitMission(missionId){
 
   submitBtn.addEventListener('click', ()=>{
     if(!dataUrl) return toast('Pilih gambar.');
-    db.submissions.unshift({ id: genId('s'), user: u.username, missionId: m.id, missionTitle: m.title, points: Number(m.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
+    db.submissions.unshift({ id: genId('s'), user: user.username, missionId: mission.id, missionTitle: mission.title, points: Number(mission.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
     save(); modal.remove(); refresh(); toast('Bukti terkirim!');
   });
 }
