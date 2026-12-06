@@ -134,7 +134,7 @@ td select{border:1px solid var(--line);border-radius:8px;padding:6px;background:
 .profile-avatar:hover{transform:rotate(-6deg) scale(1.08)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:60;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:9999;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 30%,#e8f0e2,#edf1e9 70%)}
@@ -148,7 +148,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
 .thumb:hover{transform:scale(1.08)}
 
-.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:9999;display:none;place-items:center;padding:20px;animation:appear .2s ease}
+/* ================= FIX CSS MODAL ================= */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:99999;display:none;place-items:center;padding:20px;}
+.modal-bg[style*="display: block"], .modal-bg[style*="display: grid"] { display: grid !important; }
+
 .modal-bg img{max-width:min(560px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:authIn .3s cubic-bezier(.2,.9,.3,1)}
 .modal-close{position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 
@@ -632,17 +635,19 @@ function openSubmitMission(missionId){
   if(db.submissions.some(s=>s.user===user.username && s.missionId===mission.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
   if(Number(mission.used)>=Number(mission.limit)) return toast('Kuota habis.');
 
+  // Hapus modal lama kalau ada
   const oldModal = document.querySelector('.modal-bg');
   if(oldModal) oldModal.remove();
 
+  // Bikin elemen modal baru
   const modal = document.createElement('div');
-  modal.className='modal-bg';
+  modal.className = 'modal-bg';
   
-  // Paksa display:grid lewat inline style biar pasti muncul
-  modal.style.cssText = "display:grid !important; position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:9999; place-items:center; padding:20px;";
+  // KUNCI UTAMA: Paksa nampilin pakai inline style biar gak kalah sama CSS lain
+  modal.style.cssText = "display:block !important; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,25,18,.7); z-index:99999; padding:20px; overflow-y:auto;";
   
   modal.innerHTML = `
-    <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:authIn .3s cubic-bezier(.2,.9,.3,1)">
+    <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;margin:10vh auto;box-shadow:0 30px 80px rgba(0,0,0,.4);">
       <h3 style="margin-top:0">Upload Bukti Misi</h3>
       <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(mission.title)}</strong><br>Hadiah: <strong>+${mission.points} poin</strong></p>
       <div class="field">
@@ -652,16 +657,19 @@ function openSubmitMission(missionId){
       <div id="proofPreview" style="margin:10px 0;"></div>
       <div class="form-actions">
         <button class="btn" id="proofSubmitBtn" disabled>Kirim bukti</button>
-        <button class="btn btn-light" onclick="this.closest('.modal-bg').remove()">Batal</button>
+        <button class="btn btn-light" id="btnCancelPopup">Batal</button>
       </div>
       <div class="notice">Maks ~5MB (akan dikompres otomatis).</div>
     </div>`;
+  
   document.body.appendChild(modal);
 
   const fileInput = modal.querySelector('#proofFile');
   const preview = modal.querySelector('#proofPreview');
   const submitBtn = modal.querySelector('#proofSubmitBtn');
   let dataUrl = '';
+
+  modal.querySelector('#btnCancelPopup').onclick = () => modal.remove();
 
   fileInput.addEventListener('change', ev=>{
     const file = ev.target.files[0]; if(!file) return;
@@ -679,7 +687,10 @@ function openSubmitMission(missionId){
   submitBtn.addEventListener('click', ()=>{
     if(!dataUrl) return toast('Pilih gambar.');
     db.submissions.unshift({ id: genId('s'), user: user.username, missionId: mission.id, missionTitle: mission.title, points: Number(mission.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
-    save(); modal.remove(); refresh(); toast('Bukti terkirim!');
+    save(); 
+    modal.remove(); 
+    refresh(); 
+    toast('Bukti terkirim!');
   });
 }
 
@@ -795,7 +806,7 @@ function showImg(subId){
   const s = db.submissions.find(x=>x.id===subId); if(!s) return;
   const modal = document.getElementById('imgModal');
   document.getElementById('imgModalSrc').src = s.image; 
-  modal.style.display = 'grid';
+  modal.style.display = 'block'; // Tampilkan gambar
 }
 
 function closeImg(ev){ 
