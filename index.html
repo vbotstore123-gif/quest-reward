@@ -15,7 +15,7 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit}
 [hidden]{display:none !important}
-body.menu-open { position: fixed; width: 100%; overflow: hidden; }
+body.no-scroll { overflow: hidden; }
 
 .shell{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr);width:100%;}
 .sidebar{background:#17251d;color:#edf3eb;padding:25px 17px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;z-index:15;transition:transform .3s;}
@@ -87,7 +87,7 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .pill.bad{background:#f8e8e8;color:#a64242}
 .points{font-weight:850;color:var(--green)}
 
-.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:750;transition:.18s;position:relative;overflow:hidden;white-space:nowrap;}
+.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:750;transition:.18s;position:relative;overflow:hidden; white-space: nowrap;}
 .btn:hover{background:#1d583c;transform:translateY(-1px);box-shadow:0 8px 18px rgba(40,107,75,.25)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
@@ -114,9 +114,8 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .package:hover{transform:translateY(-3px)}
 .package strong{font-size:25px;letter-spacing:-.8px}
 .package small{color:var(--muted)}
-.notice{background:#f3f5ed;border:1px solid #e3e8d9;color:#65705e;padding:12px 14px;border-radius:11px;font-size:12px;margin-top:13px; line-height: 1.5;}
+.notice{background:#f3f5ed;border:1px solid #e3e8d9;color:#65705e;padding:12px 14px;border-radius:11px;font-size:12px;margin-top:13px}
 .notice.warn{background:#fdf6e7;border-color:#f0e2bd;color:#8a6d2a}
-.notice.danger{background:#fdf2f2;border-color:#fadcdc;color:#a64242; border-left: 4px solid #a64242;}
 
 .table-wrap{overflow-x:auto;width:100%;}
 table{border-collapse:collapse;width:100%;min-width:570px}
@@ -134,7 +133,7 @@ td select{border:1px solid var(--line);border-radius:8px;padding:6px;background:
 .profile-avatar:hover{transform:rotate(-6deg) scale(1.08)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:99999;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:60;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 30%,#e8f0e2,#edf1e9 70%)}
@@ -148,10 +147,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
 .thumb:hover{transform:scale(1.08)}
 
-/* ================= POP UP MODAL (VERSI AWAL YANG JALAN) ================= */
-.modal-bg{position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:9999; display:grid; place-items:center; padding:20px; animation:appear .2s ease;}
-.modal-bg img{max-width:min(560px,92vw); max-height:80vh; border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.5);}
-.modal-close{position:absolute; top:16px; right:20px; background:#fff; border:0; border-radius:50%; width:38px; height:38px; font-size:20px; font-weight:800; color:#203b2b; box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:70;display:grid;place-items:center;padding:20px;animation:appear .2s ease}
+.modal-bg img{max-width:min(560px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:authIn .3s cubic-bezier(.2,.9,.3,1)}
+.modal-close{position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 
 .mobile-nav{display:none}
 #sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(10,20,12,.45);z-index:12;backdrop-filter:blur(2px);animation:appear .2s ease}
@@ -159,7 +157,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 @media(max-width:680px){
   .shell{display:block;}
-  .sidebar{position:fixed; left:0; top:0; width:265px; height:100dvh; transform:translateX(-105%); box-shadow:15px 0 45px #101b142b; padding:25px 17px; overflow-y: auto;}
+  .sidebar{position:fixed; left:0; top:0; width:265px; height:100dvh; transform:translateX(-105%); box-shadow:15px 0 45px #101b142b; padding:25px 17px;}
   .sidebar.open{transform:translateX(0);}
   .topbar{height:62px;padding:0 16px; gap: 12px;}
   .menu-toggle{display:inline-grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;width:37px;height:37px;color:var(--ink); flex-shrink: 0;}
@@ -196,11 +194,12 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <section id="authScreen" class="auth-screen">
  <div class="auth-card">
   <div class="brand"><div class="brand-mark">Q</div><div>questly<small>REWARDS HUB</small></div></div>
-  <div class="eyebrow">A little progress, a little reward</div><h1 id="authHeading">Welcome back.</h1><p class="sub">Masuk untuk melihat misi dan poin yang sudah kamu kumpulkan.</p>
+  <div class="eyebrow">Kumpulin poin, tuker reward</div><h1 id="authHeading">Halo, selamat datang.</h1><p class="sub">Masuk dulu buat liat misi dan ngecek poin kamu.</p>
   <div class="auth-tabs"><button id="loginMode" class="active" onclick="setAuthMode('login')">Masuk</button><button id="registerMode" onclick="setAuthMode('register')">Daftar</button></div>
-  <div class="field"><label>Username</label><input id="authUsername" placeholder="Username" autocomplete="username"></div>
+  <div class="field"><label>Username</label><input id="authUsername" placeholder="Username kamu" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="Password" autocomplete="current-password"></div>
   <button class="btn btn-wide" id="authButton" onclick="authenticate()">Masuk</button>
+  <p class="auth-note">Catatan: Ini cuma demo lokal. Jangan pake password akun penting lu ya!</p>
  </div>
 </section>
 
@@ -211,24 +210,24 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
    <button class="nav-link active" data-page="dashboard" onclick="go('dashboard')"><span class="nav-icon">⌂</span>Ringkasan</button>
    <button class="nav-link" data-page="missions" onclick="go('missions')"><span class="nav-icon">◈</span>Misi</button>
    <button class="nav-link" data-page="redeem" onclick="go('redeem')"><span class="nav-icon">◇</span>Redeem Robux</button>
-   <button class="nav-link" data-page="profile" onclick="go('profile')"><span class="nav-icon">○</span>Profile</button>
+   <button class="nav-link" data-page="profile" onclick="go('profile')"><span class="nav-icon">○</span>Profil</button>
   </nav></div>
-  <div id="ownerNavGroup" hidden><div class="nav-caption">OWNER AREA</div><nav class="nav">
+  <div id="ownerNavGroup" hidden><div class="nav-caption">AREA OWNER</div><nav class="nav">
    <button class="nav-link" data-page="users" onclick="go('users')"><span class="nav-icon">♙</span>Pengguna</button>
-   <button class="nav-link" data-page="manage" onclick="go('manage')"><span class="nav-icon">⚙</span>Kelola misi</button>
-   <button class="nav-link" data-page="submissions" onclick="go('submissions')"><span class="nav-icon">▤</span>Konfirmasi misi</button>
-   <button class="nav-link" data-page="requests" onclick="go('requests')"><span class="nav-icon">▥</span>Permintaan redeem</button>
+   <button class="nav-link" data-page="manage" onclick="go('manage')"><span class="nav-icon">⚙</span>Kelola Misi</button>
+   <button class="nav-link" data-page="submissions" onclick="go('submissions')"><span class="nav-icon">▤</span>Cek Bukti Misi</button>
+   <button class="nav-link" data-page="requests" onclick="go('requests')"><span class="nav-icon">▥</span>Antrean Redeem</button>
   </nav></div>
   <div class="side-bottom"><div class="side-user"><div class="avatar" id="sideAvatar">Q</div><div style="min-width:0"><strong id="sideName">User</strong><small id="sideRole">Member</small></div></div><button class="nav-link" style="margin-top:13px;width:100%" onclick="logout()">↪ Keluar</button></div>
  </aside>
  
  <div id="sidebarOverlay" onclick="closeMenu()"></div>
 
- <main class="main" id="mainContent">
+ <main class="main">
   <header class="topbar">
     <button class="menu-toggle" onclick="toggleMenu()">☰</button>
     <div class="mobile-brand"><div class="brand-mark">Q</div>questly</div>
-    <div class="top-title" id="topTitle">Ruang kamu untuk mengumpulkan reward.</div>
+    <div class="top-title" id="topTitle">Ruang buat kamu ngumpulin reward.</div>
     <div class="top-right"><span class="user-chip" id="topUser">USER</span></div>
   </header>
   
@@ -238,18 +237,18 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
       <div class="welcome-copy">
         <div class="eyebrow">Halo, <span id="welcomeName">teman</span></div>
         <h1>Sedikit demi sedikit,<br>poinmu bertambah.</h1>
-        <p class="sub">Selesaikan misi, upload bukti, tunggu konfirmasi owner, lalu kumpulkan poin untuk reward.</p>
+        <p class="sub">Selesaikan misi, kirim bukti, tunggu di-ACC owner, terus kumpulin poinnya buat dituker reward.</p>
         <div class="form-actions">
-          <button class="btn" onclick="go('missions')">Lihat misi →</button>
-          <button class="btn btn-light" onclick="go('redeem')">Tukar poin</button>
+          <button class="btn" onclick="go('missions')">Cari misi →</button>
+          <button class="btn btn-light" onclick="go('redeem')">Tuker poin</button>
         </div>
       </div>
       <div class="welcome-art">✦</div>
     </div>
     
     <div class="stats">
-      <div class="stat"><div class="stat-label">Poin tersedia</div><div class="stat-value" id="dashPoints">0</div><div class="stat-note">Bisa digunakan untuk redeem</div></div>
-      <div class="stat"><div class="stat-label">Misi disetujui</div><div class="stat-value" id="dashDone">0</div><div class="stat-note">Total misi yang sudah dikonfirmasi owner</div></div>
+      <div class="stat"><div class="stat-label">Poin tersedia</div><div class="stat-value" id="dashPoints">0</div><div class="stat-note">Bisa dipake buat redeem</div></div>
+      <div class="stat"><div class="stat-label">Misi disetujui</div><div class="stat-value" id="dashDone">0</div><div class="stat-note">Misi yang udah di-ACC owner</div></div>
       <div class="stat"><div class="stat-label">Menunggu konfirmasi</div><div class="stat-value" id="dashPending">0</div><div class="stat-note">Bukti misi / redeem yang diproses</div></div>
     </div>
     
@@ -261,95 +260,84 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
    </section>
 
    <section class="page" id="page-missions">
-    <div class="page-head"><div><div class="eyebrow">Daftar aktivitas</div><h1>Misi</h1><p class="sub">Pilih aktivitas, buka link, lalu upload bukti. Owner akan mengonfirmasi sebelum poin masuk.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Daftar aktivitas</div><h1>Misi</h1><p class="sub">Pilih misi, buka linknya, terus screenshot buat diupload ke sini. Poin masuk setelah owner ngecek.</p></div></div>
     <div id="missionList" class="grid"></div>
    </section>
 
    <section class="page" id="page-redeem">
-    <div class="page-head"><div><div class="eyebrow">Reward corner</div><h1>Redeem Robux</h1><p class="sub">Tukarkan poinmu. Permintaan akan diperiksa owner sebelum diproses melalui Game Pass.</p></div></div>
-    
-    <div class="notice danger" style="margin-bottom: 20px; line-height: 1.6;">
-      <strong>⚠️ PERHATIAN SEBELUM REDEEM:</strong><br>
-      1. Pastikan username Roblox yang kamu masukkan sudah benar. Kesalahan input bukan tanggung jawab admin.<br>
-      2. Sistem redeem menggunakan metode <strong>Gamepass</strong>.<br>
-      3. Pastikan kamu sudah membuat Gamepass sesuai Robux yang ingin kamu redeem.<br>
-      4. Setelah kamu redeem, owner akan mengecek gamepass milikmu, dan owner akan membeli gamepass tersebut.<br>
-      5. Poin yang sudah ditukar tidak dapat dikembalikan (No Refund).<br>
-      6. Proses verifikasi dan pengembalian Robux memakan waktu 1–7 hari kerja.
-    </div>
-
+    <div class="page-head"><div><div class="eyebrow">Tuker poin</div><h1>Redeem Robux</h1><p class="sub">Tuker poin lu di sini. Nanti owner yang bakal proses kirim Robux-nya lewat Game Pass.</p></div></div>
     <div class="grid" id="packages"></div>
     <div class="card" style="margin-top:15px">
-      <h3>Buat permintaan redeem</h3>
-      <p class="sub">Masukkan username Roblox saja. Kami tidak membutuhkan password akunmu.</p>
+      <h3>Form Redeem</h3>
+      <p class="sub">Cukup masukin username Roblox lu. Kita gak butuh password akun lu kok.</p>
       <div class="form-grid">
-        <div class="field"><label>Username Roblox</label><input id="robloxUsername" placeholder="Username Roblox"></div>
-        <div class="field"><label>Pilih paket</label><select id="redeemPackage"><option value="1000">5 Robux · 1.000 poin</option><option value="2000">10 Robux · 2.000 poin</option><option value="10000">50 Robux · 10.000 poin</option></select></div>
+        <div class="field"><label>Username Roblox</label><input id="robloxUsername" placeholder="Ketik username Roblox lu"></div>
+        <div class="field"><label>Pilih paket</label><select id="redeemPackage"><option value="1000">5 Robux (1.000 poin)</option><option value="2000">10 Robux (2.000 poin)</option><option value="10000">50 Robux (10.000 poin)</option></select></div>
       </div>
       <button class="btn" onclick="submitRedeem()">Kirim permintaan</button>
-      <div class="notice">Estimasi proses 1–7 hari. Status permintaan dapat dilihat di bagian riwayat profile.</div>
+      <div class="notice">Prosesnya butuh 1-7 hari kerja ya. Cek statusnya di menu Profil.</div>
     </div>
     <div class="section-row"><h2>Riwayat redeem</h2></div>
     <div class="card table-wrap" id="myRedeemHistory"></div>
    </section>
 
    <section class="page" id="page-profile">
-    <div class="page-head"><div><div class="eyebrow">Akun kamu</div><h1>Profile</h1><p class="sub">Atur informasi akun dan keamanan password.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Akun lu</div><h1>Profile</h1><p class="sub">Atur info akun dan ganti password lu di sini.</p></div></div>
     <div class="profile-layout">
       <div class="card">
         <div class="profile-summary"><div class="profile-avatar" id="profileInitial">U</div><div><h2 id="profileName">Username</h2><span class="pill" id="profileRole">USER</span></div></div>
         <hr>
-        <div class="stat-label">TOTAL POIN</div>
+        <div class="stat-label">TOTAL POIN SEKARANG</div>
         <div class="stat-value" id="profilePoints">0</div>
-        <p class="sub">Poin yang tersedia di akun kamu.</p>
+        <p class="sub">Poin yang siap dituker jadi Robux.</p>
       </div>
       <div class="card">
-        <h3>Ubah password</h3>
-        <p class="sub">Gunakan password baru yang tidak dipakai di akun lain.</p>
-        <div class="field"><label>Password saat ini</label><input id="oldPassword" type="password" autocomplete="current-password"></div>
+        <h3>Ganti password</h3>
+        <p class="sub">Jangan pake password yang sama kayak akun lain ya.</p>
+        <div class="field"><label>Password lama</label><input id="oldPassword" type="password" autocomplete="current-password"></div>
         <div class="field"><label>Password baru</label><input id="newPassword" type="password" autocomplete="new-password"></div>
         <div class="field"><label>Ulangi password baru</label><input id="confirmPassword" type="password" autocomplete="new-password"></div>
-        <button class="btn" onclick="changePassword()">Simpan password baru</button>
+        <button class="btn" onclick="changePassword()">Simpan password</button>
       </div>
     </div>
-    <div class="section-row"><h2>Aktivitas redeem</h2></div>
+    <div class="section-row"><h2>Status redeem lu</h2></div>
     <div class="card table-wrap" id="profileHistory"></div>
    </section>
 
    <section class="page" id="page-users">
-    <div class="page-head"><div><div class="eyebrow">Owner workspace</div><h1>Pengguna</h1><p class="sub">Lihat akun yang terdaftar dan hapus akun yang tidak diperlukan.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Area owner</div><h1>Daftar Pengguna</h1><p class="sub">Liat siapa aja yang udah daftar. Bisa hapus akun kalau emang nakal.</p></div></div>
     <div class="card">
-      <div class="section-row" style="margin-top:0"><h3>Daftar akun</h3><span class="pill" id="userTotal">0 akun</span></div>
+      <div class="section-row" style="margin-top:0"><h3>Semua akun</h3><span class="pill" id="userTotal">0 akun</span></div>
       <div class="table-wrap" id="userTable"></div>
-      <div class="notice">Akun owner tidak dapat dihapus. Menghapus akun pengguna juga menghapus bukti misi dan redeem miliknya.</div>
+      <div class="notice">Akun owner gak bisa dihapus. Kalau hapus user, riwayat misi & redeem-nya ikut kehapus.</div>
     </div>
    </section>
 
    <section class="page" id="page-manage">
-    <div class="page-head"><div><div class="eyebrow">Owner workspace</div><h1>Kelola misi</h1><p class="sub">Buat misi, tentukan link tujuan, poin, dan kuota peserta.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Area owner</div><h1>Kelola Misi</h1><p class="sub">Tentuin nama misi, link, poin, sama kuotanya di sini.</p></div></div>
     <div class="card">
       <h3>Tambah misi baru</h3>
-      <div class="field"><label>Nama misi</label><input id="missionTitle" placeholder="Contoh: Follow Instagram Questly"></div>
-      <div class="field"><label>Instruksi misi</label><textarea id="missionDesc" rows="2" placeholder="Tulis instruksi yang jelas untuk pengguna"></textarea></div>
+      <div class="field"><label>Nama misi</label><input id="missionTitle" placeholder="Contoh: Follow IG Questly"></div>
+      <div class="field"><label>Instruksi misi</label><textarea id="missionDesc" rows="2" placeholder="Jelasin apa yang harus dilakuin user"></textarea></div>
       <div class="field"><label>Link tujuan (opsional)</label><input id="missionLink" type="url" placeholder="https://..."></div>
       <div class="form-grid">
-        <div class="field"><label>Poin per pengguna</label><input id="missionPoints" type="number" min="1" value="100"></div>
-        <div class="field"><label>Batas peserta</label><input id="missionLimit" type="number" min="1" value="10"></div>
+        <div class="field"><label>Poin per user</label><input id="missionPoints" type="number" min="1" value="100"></div>
+        <div class="field"><label>Kuota peserta</label><input id="missionLimit" type="number" min="1" value="10"></div>
       </div>
-      <button class="btn" onclick="createMission()">Terbitkan misi</button>
+      <button class="btn" onclick="createMission()">Terbitin misi</button>
       <div id="missionFormNote" class="notice" hidden></div>
     </div>
-    <div class="section-row"><h2>Misi yang sudah dibuat</h2></div>
+    <div class="section-row"><h2>Daftar misi</h2></div>
     <div class="card table-wrap" id="ownerMissionTable"></div>
    </section>
 
    <section class="page" id="page-submissions">
-    <div class="page-head"><div><div class="eyebrow">Owner workspace</div><h1>Konfirmasi misi</h1><p class="sub">Periksa bukti gambar yang diupload pengguna, lalu setujui atau tolak.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Area owner</div><h1>Cek Bukti Misi</h1><p class="sub">Liat screenshot dari user, terus tentuin di-ACC atau ditolak.</p></div></div>
     <div class="card table-wrap" id="submissionTable"></div>
    </section>
 
    <section class="page" id="page-requests">
-    <div class="page-head"><div><div class="eyebrow">Owner workspace</div><h1>Permintaan redeem</h1><p class="sub">Periksa permintaan dan perbarui status setelah tindakan dilakukan.</p></div></div>
+    <div class="page-head"><div><div class="eyebrow">Area owner</div><h1>Antrean Redeem</h1><p class="sub">Cek permintaan tuker poin dan update statusnya di sini.</p></div></div>
     <div class="card table-wrap" id="ownerRedeemTable"></div>
    </section>
   </div>
@@ -364,36 +352,17 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </div>
 
 <div class="toast" id="toast"></div>
-<div id="imgModal" onclick="closeImg(event)">
+<div id="imgModal" class="modal-bg" hidden onclick="closeImg(event)">
   <button class="modal-close" onclick="closeImg(event)">✕</button>
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
-<!-- ================= FIREBASE ================= -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAvVZXK424qt_nnjR2I7k5AcDhWJf0Iu_k",
-    authDomain: "free-robux-8a0f9.firebaseapp.com",
-    databaseURL: "https://free-robux-8a0f9-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "free-robux-8a0f9",
-    storageBucket: "free-robux-8a0f9.firebasestorage.app",
-    messagingSenderId: "54540241019",
-    appId: "1:54540241019:web:ab378f18588cb673de7ade"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const database = getDatabase(app);
-
-  window.fireDB = { ref: (path) => ref(database, path), set: set, onValue: onValue };
-</script>
-
-<!-- ================= LOGIC ================= -->
 <script>
+/* =========================================================
+   STORAGE
+   ========================================================= */
 const DBKEY='questly_rewards_v3';
-const SESSIONKEY='questly_session';
+const BACKUPKEY='questly_rewards_v3_backup';
 
 function defaultDB(){
   return { users:[{username:'admin',password:'adminrobux',role:'owner',points:0,done:[]}], missions:[], redeems:[], submissions:[] };
@@ -402,7 +371,12 @@ function defaultDB(){
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
 let db = safeParse(localStorage.getItem(DBKEY)) || defaultDB();
+if(!db.missions || db.missions.length===0){
+  const old = safeParse(localStorage.getItem('questly_rewards_v2'));
+  if(old && old.users){ db.users = old.users; db.missions = old.missions || []; db.redeems = old.redeems || []; }
+}
 db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
+
 if(!db.users.some(u=>u.username==='admin'&&u.role==='owner')){
   db.users.unshift({username:'admin',password:'adminrobux',role:'owner',points:0,done:[]});
 }
@@ -410,32 +384,12 @@ db.users.forEach(u=>{ u.done ||= []; u.points = Number(u.points)||0; u.role ||= 
 db.missions.forEach(m=>{ m.id ||= 'q'+Math.random().toString(36).slice(2,9); m.points = Number(m.points)||0; m.limit = Number(m.limit)||0; m.used = Number(m.used)||0; m.link ||= ''; });
 
 function save(){
-  try{
-    localStorage.setItem(DBKEY, JSON.stringify(db));
-    if(window.fireDB) {
-      window.fireDB.set(window.fireDB.ref('questly_data'), db)
-        .catch(e=>console.error('Firebase error:', e));
-    }
-  }catch(e){ console.error('Save error:',e); toast('Gagal menyimpan: '+e.message); }
-}
-
-function syncFirebase(){
-  if(!window.fireDB) { setTimeout(syncFirebase, 500); return; }
-  window.fireDB.onValue(window.fireDB.ref('questly_data'), (snapshot) => {
-    const data = snapshot.val();
-    if(data) {
-      db = data; 
-      db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
-      if(current) {
-        refresh(); 
-        const activePage = document.querySelector('.page.active');
-        if(activePage) renderPage(activePage.id.replace('page-', ''));
-      }
-    }
-  });
+  try{ localStorage.setItem(DBKEY,JSON.stringify(db)); localStorage.setItem(BACKUPKEY,JSON.stringify(db)); }
+  catch(e){ console.error('Save error:',e); toast('Gagal menyimpan: '+e.message); }
 }
 
 let current=null, authMode='login';
+
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._toastTimer); window._toastTimer=setTimeout(()=>t.classList.remove('show'),2600); }
 function me(){ return db.users.find(u=>u.username===current); }
@@ -455,12 +409,15 @@ function compressImage(dataUrl, maxW, quality){
   });
 }
 
+/* =========================================================
+   AUTH & NAV
+   ========================================================= */
 function setAuthMode(mode){
   authMode=mode;
   document.getElementById('loginMode').classList.toggle('active',mode==='login');
   document.getElementById('registerMode').classList.toggle('active',mode==='register');
   document.getElementById('authButton').textContent=mode==='login'?'Masuk':'Buat akun';
-  document.getElementById('authHeading').textContent=mode==='login'?'Welcome back.':'Mulai dari sini.';
+  document.getElementById('authHeading').textContent=mode==='login'?'Halo, selamat datang.':'Mulai dari sini.';
 }
 
 function authenticate(){
@@ -480,24 +437,7 @@ function authenticate(){
   } else {
     if(!user||user.password!==pass) return toast('Username atau password salah.');
   }
-  
-  current = user.username; 
-  localStorage.setItem(SESSIONKEY, current);
-  document.getElementById('authPassword').value=''; 
-  openApp();
-}
-
-function checkAutoLogin(){
-  const savedSession = localStorage.getItem(SESSIONKEY);
-  if(savedSession){
-    const user = db.users.find(u => u.username === savedSession);
-    if(user){
-      current = user.username;
-      openApp();
-      return true;
-    }
-  }
-  return false;
+  current = user.username; document.getElementById('authPassword').value=''; openApp();
 }
 
 function openApp(){
@@ -508,14 +448,13 @@ function openApp(){
 
 function logout(){
   current=null;
-  localStorage.removeItem(SESSIONKEY);
   document.getElementById('appShell').hidden = true;
   document.getElementById('authScreen').hidden = false;
   document.getElementById('authUsername').value=''; document.getElementById('authPassword').value='';
   setAuthMode('login');
 }
 
-const titles={dashboard:'Ruang kamu untuk mengumpulkan reward.',missions:'Pilih aktivitas, upload bukti.',redeem:'Tukarkan poin dengan reward.',profile:'Pengaturan dan informasi akun.',users:'Kelola akun pengguna.',manage:'Buat dan atur misi.',submissions:'Konfirmasi bukti misi.',requests:'Periksa permintaan penukaran.'};
+const titles={dashboard:'Ruang buat kamu ngumpulin reward.',missions:'Pilih aktivitas, upload bukti.',redeem:'Tuker poin jadi reward.',profile:'Pengaturan dan info akun.',users:'Kelola akun pengguna.',manage:'Buat dan atur misi.',submissions:'Konfirmasi bukti misi.',requests:'Cek permintaan penukaran.'};
 
 function go(page){
   const u=me(); if(!u) return logout();
@@ -526,34 +465,25 @@ function go(page){
   closeMenu(); renderPage(page);
 }
 
-let scrollPosition = 0;
 function toggleMenu(){
   const sb=document.getElementById('sidebar'); const ov=document.getElementById('sidebarOverlay');
   const willOpen=!sb.classList.contains('open');
   sb.classList.toggle('open',willOpen); 
   ov.classList.toggle('show',willOpen);
   
-  if(willOpen){ 
-    scrollPosition = window.scrollY;
-    document.body.classList.add('menu-open');
-    document.body.style.top = `-${scrollPosition}px`;
-  } else { 
-    document.body.classList.remove('menu-open');
-    document.body.style.top = '';
-    window.scrollTo(0, scrollPosition);
-  }
+  // FIX: Kunci body biar gak ikut geser
+  if(willOpen){ document.body.classList.add('no-scroll'); } 
+  else { document.body.classList.remove('no-scroll'); }
 }
 function closeMenu(){
-  const sb = document.getElementById('sidebar');
-  const ov = document.getElementById('sidebarOverlay');
-  if(!sb.classList.contains('open')) return;
-  sb.classList.remove('open');
-  ov.classList.remove('show');
-  document.body.classList.remove('menu-open');
-  document.body.style.top = '';
-  window.scrollTo(0, scrollPosition);
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+  document.body.classList.remove('no-scroll');
 }
 
+/* =========================================================
+   REFRESH & RENDER
+   ========================================================= */
 function refresh(){
   const u=me(); if(!u) return;
   document.getElementById('sideName').textContent=u.username;
@@ -601,15 +531,19 @@ function renderMissionCards(target,limited){
     const approved = u.done.includes(m.id);
     const pending = db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending');
     const rejected = db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Ditolak');
+
     let statusPill = '';
     if(approved) statusPill = '<span class="pill ok">✓ Disetujui</span>';
-    else if(pending) statusPill = '<span class="pill warn">⏳ Menunggu konfirmasi</span>';
-    else if(rejected) statusPill = '<span class="pill bad">✕ Ditolak — bisa coba lagi</span>';
+    else if(pending) statusPill = '<span class="pill warn">⏳ Menunggu</span>';
+    else if(rejected) statusPill = '<span class="pill bad">✕ Ditolak</span>';
+
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled>Sudah selesai</button>';
-    else if(pending) actionBtn = '<button class="btn btn-small" disabled>Menunggu owner</button>';
+    else if(pending) actionBtn = '<button class="btn btn-small" disabled>Tunggu owner</button>';
     else actionBtn = `<button class="btn btn-small" onclick="openSubmitMission('${m.id}')">Upload bukti</button>`;
+
     const linkHtml = m.link ? `<a class="btn-link" href="${esc(m.link)}" target="_blank" rel="noopener">Buka link ↗</a>` : '';
+
     return `<article class="card task-card">
       <div><span class="pill">${m.used}/${m.limit} peserta</span> ${statusPill}</div>
       <h3>${esc(m.title)}</h3>
@@ -623,25 +557,22 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
-// ================= FUNGSI POP-UP UPLOAD (VERSI AWAL YANG JALAN) =================
 function openSubmitMission(missionId){
-  const m = db.missions.find(x=>x.id===missionId); 
-  const u = me(); 
-  if(!m||!u) return;
-  
-  if(u.done.includes(m.id)) return toast('Misi ini sudah disetujui.');
-  if(db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending')){
-    return toast('Bukti kamu masih menunggu konfirmasi owner.');
-  }
-  if(Number(m.used)>=Number(m.limit)) return toast('Kuota misi sudah habis.');
+  const m = db.missions.find(x=>x.id===missionId); const u = me(); if(!m||!u) return;
+  if(u.done.includes(m.id)) return toast('Sudah disetujui.');
+  if(db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
+  if(Number(m.used)>=Number(m.limit)) return toast('Kuota habis.');
 
-  // Bikin modal upload
   const modal = document.createElement('div');
   modal.className='modal-bg';
+  
+  // KUNCI FIX: Paksa tampil pake inline style, biar gak kalah sama CSS .modal-bg
+  modal.style.cssText = "display:grid !important; position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:99999; place-items:center; padding:20px;";
+  
   modal.innerHTML = `
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:authIn .3s cubic-bezier(.2,.9,.3,1)">
       <h3 style="margin-top:0">Upload bukti misi</h3>
-      <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(m.title)}</strong><br>Hadiah: <strong>+${m.points} poin</strong> (setelah disetujui owner)</p>
+      <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(m.title)}</strong><br>Hadiah: <strong>+${m.points} poin</strong></p>
       <div class="field">
         <label>Gambar bukti (wajib)</label>
         <input type="file" id="proofFile" accept="image/*">
@@ -651,7 +582,7 @@ function openSubmitMission(missionId){
         <button class="btn" id="proofSubmitBtn" disabled>Kirim bukti</button>
         <button class="btn btn-light" onclick="this.closest('.modal-bg').remove()">Batal</button>
       </div>
-      <div class="notice">Bukti berupa screenshot aktivitas. Pastikan terlihat jelas. Maks ~2MB.</div>
+      <div class="notice">Maks ~5MB (akan dikompres otomatis).</div>
     </div>`;
   document.body.appendChild(modal);
 
@@ -661,10 +592,9 @@ function openSubmitMission(missionId){
   let dataUrl = '';
 
   fileInput.addEventListener('change', ev=>{
-    const file = ev.target.files[0];
-    if(!file) return;
-    if(!file.type.startsWith('image/')) return toast('File harus berupa gambar.');
-    if(file.size > 5*1024*1024) return toast('Maksimal 5MB.');
+    const file = ev.target.files[0]; if(!file) return;
+    if(!file.type.startsWith('image/')) return toast('Harus gambar.');
+    if(file.size > 5*1024*1024) return toast('Maks 5MB.');
     const reader = new FileReader();
     reader.onload = async (e)=>{
       dataUrl = await compressImage(e.target.result, 800, 0.7);
@@ -675,24 +605,15 @@ function openSubmitMission(missionId){
   });
 
   submitBtn.addEventListener('click', ()=>{
-    if(!dataUrl) return toast('Pilih gambar bukti dulu.');
-    db.submissions.unshift({
-      id: genId('s'),
-      user: u.username,
-      missionId: m.id,
-      missionTitle: m.title,
-      points: Number(m.points),
-      image: dataUrl,
-      status: 'Pending',
-      date: new Date().toLocaleString('id-ID')
-    });
-    save();
-    modal.remove();
-    refresh();
-    toast('Bukti terkirim! Menunggu konfirmasi owner.');
+    if(!dataUrl) return toast('Pilih gambar.');
+    db.submissions.unshift({ id: genId('s'), user: u.username, missionId: m.id, missionTitle: m.title, points: Number(m.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
+    save(); modal.remove(); refresh(); toast('Bukti terkirim!');
   });
 }
 
+/* =========================================================
+   REDEEM & HISTORY
+   ========================================================= */
 function renderPackages(){
   const packs=[{cost:1000,robux:5},{cost:2000,robux:10},{cost:10000,robux:50}];
   const el=document.getElementById('packages'); if(!el) return;
@@ -720,6 +641,9 @@ function renderHistory(id){
     : '<div class="empty">Belum ada riwayat redeem.</div>';
 }
 
+/* =========================================================
+   PROFILE
+   ========================================================= */
 function changePassword(){
   const oldP=document.getElementById('oldPassword').value; const n=document.getElementById('newPassword').value; const c=document.getElementById('confirmPassword').value;
   const u=me(); if(!u) return;
@@ -729,6 +653,9 @@ function changePassword(){
   u.password=n; save(); ['oldPassword','newPassword','confirmPassword'].forEach(id=>document.getElementById(id).value=''); toast('Password diubah.');
 }
 
+/* =========================================================
+   OWNER: MANAGE MISSIONS
+   ========================================================= */
 function createMission(){
   const title=(document.getElementById('missionTitle').value||'').trim();
   const desc=(document.getElementById('missionDesc').value||'').trim();
@@ -772,6 +699,9 @@ function deleteMission(id){
   save(); refresh(); toast('Misi dihapus.');
 }
 
+/* =========================================================
+   OWNER: SUBMISSIONS
+   ========================================================= */
 function renderSubmissions(){
   const el=document.getElementById('submissionTable'); if(!el) return;
   const rows = db.submissions;
@@ -781,6 +711,8 @@ function renderSubmissions(){
     rows.map(s=>{
       const statusClass = s.status==='Disetujui'?'ok':s.status==='Ditolak'?'bad':'warn';
       let actions = '';
+      
+      // FIX: Hapus badge dobel di kolom Aksi. Cuma tampilin tombol.
       if(s.status==='Pending'){
         actions = `<div class="table-actions">
           <button class="btn btn-small" onclick="approveSubmission('${s.id}')">Setujui</button>
@@ -791,6 +723,7 @@ function renderSubmissions(){
           <button class="btn btn-danger btn-small" onclick="deleteSubmission('${s.id}')">Hapus</button>
         </div>`;
       }
+      
       return `<tr>
         <td><strong>${esc(s.user)}</strong></td><td>${esc(s.missionTitle)}</td><td>${s.points}</td>
         <td><img class="thumb" src="${s.image}" alt="bukti" onclick="showImg('${s.id}')"></td>
@@ -803,15 +736,10 @@ function renderSubmissions(){
 
 function showImg(subId){
   const s = db.submissions.find(x=>x.id===subId); if(!s) return;
-  const modal = document.getElementById('imgModal');
-  document.getElementById('imgModalSrc').src = s.image; 
-  modal.style.display = 'grid';
+  document.getElementById('imgModalSrc').src = s.image; document.getElementById('imgModal').hidden = false;
 }
 
-function closeImg(ev){ 
-  if(ev && ev.target.tagName==='IMG') return; 
-  document.getElementById('imgModal').style.display = 'none'; 
-}
+function closeImg(ev){ if(ev && ev.target.tagName==='IMG') return; document.getElementById('imgModal').hidden = true; }
 
 function approveSubmission(id){
   const s = db.submissions.find(x=>x.id===id); if(!s||s.status!=='Pending') return;
@@ -836,6 +764,9 @@ function deleteSubmission(id){
   db.submissions = db.submissions.filter(x=>x.id!==id); save(); refresh(); toast('Riwayat dihapus.');
 }
 
+/* =========================================================
+   OWNER: USERS & REDEEMS
+   ========================================================= */
 function renderUsers(){
   const el=document.getElementById('userTable'); const totalEl=document.getElementById('userTotal'); if(!el) return;
   if(totalEl) totalEl.textContent=db.users.length+' akun';
@@ -869,13 +800,6 @@ function renderOwnerRedeems(){
 function updateRedeem(id,status){ const r=db.redeems.find(x=>x.id===id); if(!r) return; r.status=status; save(); refresh(); toast('Status diperbarui.'); }
 
 save(); setInterval(save, 5000); window.addEventListener('beforeunload', save);
-
-window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    syncFirebase();
-    checkAutoLogin();
-  }, 500);
-});
 </script>
 </body>
 </html>
