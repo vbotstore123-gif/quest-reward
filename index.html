@@ -149,7 +149,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb:hover{transform:scale(1.08)}
 
 /* =========================================
-   MODAL (FIXED: dipisah biar gak bentrok)
+   MODAL (DIPISAH BIAR GAK BENTROK)
    ========================================= */
 #imgModal { position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:9999; display:none; place-items:center; padding:20px; }
 #imgModal img { max-width:min(560px,92vw); max-height:80vh; border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
@@ -370,7 +370,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
-<!-- ================= FIREBASE ================= -->
+<!-- ================= SCRIPT FIREBASE & LOGIC ================= -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
@@ -389,17 +389,19 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   const database = getDatabase(app);
 
   window.fireDB = { ref: (path) => ref(database, path), set: set, onValue: onValue };
+
+  // Tandai kalau Firebase siap
+  window.dispatchEvent(new Event('firebase-ready'));
 </script>
 
-<!-- ================= LOGIC ================= -->
 <script>
+// ================= STATE & UTILS =================
 const DBKEY='questly_rewards_v3';
 const SESSIONKEY='questly_session';
 
 function defaultDB(){
   return { users:[{username:'admin',password:'adminrobux',role:'owner',points:0,done:[]}], missions:[], redeems:[], submissions:[] };
 }
-
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
 let db = safeParse(localStorage.getItem(DBKEY)) || defaultDB();
@@ -410,34 +412,8 @@ if(!db.users.some(u=>u.username==='admin'&&u.role==='owner')){
 db.users.forEach(u=>{ u.done ||= []; u.points = Number(u.points)||0; u.role ||= 'user'; });
 db.missions.forEach(m=>{ m.id ||= 'q'+Math.random().toString(36).slice(2,9); m.points = Number(m.points)||0; m.limit = Number(m.limit)||0; m.used = Number(m.used)||0; m.link ||= ''; });
 
-function save(){
-  try{
-    localStorage.setItem(DBKEY, JSON.stringify(db));
-    if(window.fireDB) {
-      window.fireDB.set(window.fireDB.ref('questly_data'), db)
-        .then(()=>console.log('Firebase saved!'))
-        .catch(e=>console.error('Firebase error:', e));
-    }
-  }catch(e){ console.error('Save error:',e); toast('Gagal menyimpan: '+e.message); }
-}
-
-function syncFirebase(){
-  if(!window.fireDB) { setTimeout(syncFirebase, 500); return; }
-  window.fireDB.onValue(window.fireDB.ref('questly_data'), (snapshot) => {
-    const data = snapshot.val();
-    if(data) {
-      db = data; 
-      db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
-      if(current) {
-        refresh(); 
-        const activePage = document.querySelector('.page.active');
-        if(activePage) renderPage(activePage.id.replace('page-', ''));
-      }
-    }
-  });
-}
-
 let current=null, authMode='login';
+
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._toastTimer); window._toastTimer=setTimeout(()=>t.classList.remove('show'),2600); }
 function me(){ return db.users.find(u=>u.username===current); }
@@ -457,6 +433,33 @@ function compressImage(dataUrl, maxW, quality){
   });
 }
 
+function save(){
+  try{
+    localStorage.setItem(DBKEY, JSON.stringify(db));
+    if(window.fireDB) {
+      window.fireDB.set(window.fireDB.ref('questly_data'), db)
+        .catch(e=>console.error('Firebase error:', e));
+    }
+  }catch(e){ console.error('Save error:',e); }
+}
+
+function syncFirebase(){
+  if(!window.fireDB) { setTimeout(syncFirebase, 500); return; }
+  window.fireDB.onValue(window.fireDB.ref('questly_data'), (snapshot) => {
+    const data = snapshot.val();
+    if(data) {
+      db = data; 
+      db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
+      if(current) {
+        refresh(); 
+        const activePage = document.querySelector('.page.active');
+        if(activePage) renderPage(activePage.id.replace('page-', ''));
+      }
+    }
+  });
+}
+
+// ================= AUTH =================
 function setAuthMode(mode){
   authMode=mode;
   document.getElementById('loginMode').classList.toggle('active',mode==='login');
@@ -517,6 +520,7 @@ function logout(){
   setAuthMode('login');
 }
 
+// ================= NAVIGASI =================
 const titles={dashboard:'Ruang kamu untuk mengumpulkan reward.',missions:'Pilih aktivitas, upload bukti.',redeem:'Tukarkan poin dengan reward.',profile:'Pengaturan dan informasi akun.',users:'Kelola akun pengguna.',manage:'Buat dan atur misi.',submissions:'Konfirmasi bukti misi.',requests:'Periksa permintaan penukaran.'};
 
 function go(page){
@@ -556,6 +560,7 @@ function closeMenu(){
   window.scrollTo(0, scrollPosition);
 }
 
+// ================= RENDER =================
 function refresh(){
   const u=me(); if(!u) return;
   document.getElementById('sideName').textContent=u.username;
@@ -610,7 +615,7 @@ function renderMissionCards(target,limited){
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled>Sudah selesai</button>';
     else if(pending) actionBtn = '<button class="btn btn-small" disabled>Menunggu owner</button>';
-    else actionBtn = `<button class="btn btn-small" onclick="openSubmitMission('${m.id}')">Upload bukti</button>`;
+    else actionBtn = `<button class="btn btn-small btn-upload-bukti" data-mission-id="${m.id}">Upload bukti</button>`;
     const linkHtml = m.link ? `<a class="btn-link" href="${esc(m.link)}" target="_blank" rel="noopener">Buka link ↗</a>` : '';
     return `<article class="card task-card">
       <div><span class="pill">${m.used}/${m.limit} peserta</span> ${statusPill}</div>
@@ -625,21 +630,25 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
-function openSubmitMission(missionId){
-  const mission = db.missions.find(x=>x.id===missionId); 
-  const user = me(); 
+// ================= FUNGSI POP-UP UPLOAD (EVENT DELEGATION) =================
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn-upload-bukti');
+  if(!btn) return;
+  
+  const missionId = btn.getAttribute('data-mission-id');
+  const mission = db.missions.find(x=>x.id===missionId);
+  const user = me();
+  
   if(!mission || !user) return;
-  
   if(user.done.includes(mission.id)) return toast('Sudah disetujui.');
-  if(db.submissions.some(s=>s.user===user.username && s.missionId===mission.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
-  if(Number(mission.used)>=Number(mission.limit)) return toast('Kuota habis.');
+  if(db.submissions.some(s => s.user === user.username && s.missionId === mission.id && s.status === 'Pending')) return toast('Masih menunggu konfirmasi.');
+  if(Number(mission.used) >= Number(mission.limit)) return toast('Kuota habis.');
 
-  const modal = document.createElement('div');
+  // Bikin Pop-up
+  const popup = document.createElement('div');
+  popup.style.cssText = "display:block !important; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,25,18,.7); z-index:99999; padding:20px; overflow-y:auto;";
   
-  // PAKSA MUNCUL: inline style + z-index tinggi, tanpa class modal-bg
-  modal.style.cssText = "display:block !important; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,25,18,.7); z-index:99999; padding:20px; overflow-y:auto;";
-  
-  modal.innerHTML = `
+  popup.innerHTML = `
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;margin:10vh auto;box-shadow:0 30px 80px rgba(0,0,0,.4);">
       <h3 style="margin-top:0">Upload Bukti Misi</h3>
       <p class="sub" style="margin-bottom:12px">Misi: <strong>${esc(mission.title)}</strong><br>Hadiah: <strong>+${mission.points} poin</strong></p>
@@ -655,21 +664,21 @@ function openSubmitMission(missionId){
       <div class="notice">Maks ~5MB (akan dikompres otomatis).</div>
     </div>`;
   
-  document.body.appendChild(modal);
+  document.body.appendChild(popup);
 
-  const fileInput = modal.querySelector('#proofFile');
-  const preview = modal.querySelector('#proofPreview');
-  const submitBtn = modal.querySelector('#proofSubmitBtn');
+  const fileInput = popup.querySelector('#proofFile');
+  const preview = popup.querySelector('#proofPreview');
+  const submitBtn = popup.querySelector('#proofSubmitBtn');
   let dataUrl = '';
 
-  modal.querySelector('#btnCancelPopup').onclick = () => modal.remove();
+  popup.querySelector('#btnCancelPopup').onclick = () => popup.remove();
 
-  fileInput.addEventListener('change', ev=>{
+  fileInput.addEventListener('change', ev => {
     const file = ev.target.files[0]; if(!file) return;
     if(!file.type.startsWith('image/')) return toast('Harus gambar.');
     if(file.size > 5*1024*1024) return toast('Maks 5MB.');
     const reader = new FileReader();
-    reader.onload = async (e)=>{
+    reader.onload = async (e) => {
       dataUrl = await compressImage(e.target.result, 800, 0.7);
       preview.innerHTML = `<img src="${dataUrl}" style="max-width:100%;border-radius:12px;max-height:220px;object-fit:contain">`;
       submitBtn.disabled = false;
@@ -677,16 +686,17 @@ function openSubmitMission(missionId){
     reader.readAsDataURL(file);
   });
 
-  submitBtn.addEventListener('click', ()=>{
+  submitBtn.onclick = () => {
     if(!dataUrl) return toast('Pilih gambar.');
     db.submissions.unshift({ id: genId('s'), user: user.username, missionId: mission.id, missionTitle: mission.title, points: Number(mission.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
     save(); 
-    modal.remove(); 
+    popup.remove(); 
     refresh(); 
     toast('Bukti terkirim!');
-  });
-}
+  };
+});
 
+// ================= REDEEM & LAIN-LAIN =================
 function renderPackages(){
   const packs=[{cost:1000,robux:5},{cost:2000,robux:10},{cost:10000,robux:50}];
   const el=document.getElementById('packages'); if(!el) return;
@@ -862,14 +872,12 @@ function renderOwnerRedeems(){
 
 function updateRedeem(id,status){ const r=db.redeems.find(x=>x.id===id); if(!r) return; r.status=status; save(); refresh(); toast('Status diperbarui.'); }
 
-save(); setInterval(save, 5000); window.addEventListener('beforeunload', save);
-
-window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    syncFirebase();
-    checkAutoLogin();
-  }, 500);
+// ================= INIT =================
+window.addEventListener('firebase-ready', () => {
+  setTimeout(() => { syncFirebase(); checkAutoLogin(); }, 200);
 });
+
+save(); setInterval(save, 5000); window.addEventListener('beforeunload', save);
 </script>
 </body>
 </html>
