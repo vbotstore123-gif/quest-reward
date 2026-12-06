@@ -148,8 +148,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
 .thumb:hover{transform:scale(1.08)}
 
-/* === MODAL BG (INI YANG KURANG DI FILE LU) === */
-.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:9999;display:grid;place-items:center;padding:20px;animation:appear .2s ease}
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:9999;display:grid;place-items:center;padding:20px;}
 .modal-bg img{max-width:min(560px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
 .modal-close{position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 
@@ -364,8 +363,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </div>
 
 <div class="toast" id="toast"></div>
-<div id="imgModal" hidden onclick="closeImg(event)">
-  <button class="modal-close" onclick="closeImg(event)" style="position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)">✕</button>
+<div id="imgModal" class="modal-bg" hidden onclick="closeImg(event)">
+  <button class="modal-close" onclick="closeImg(event)">✕</button>
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
@@ -623,6 +622,7 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
+// === FUNGSI INI YANG GUE GANTI PAKE VERSI FILE LAMA ===
 function openSubmitMission(missionId){
   const m = db.missions.find(x=>x.id===missionId); const u = me(); if(!m||!u) return;
   if(u.done.includes(m.id)) return toast('Sudah disetujui.');
