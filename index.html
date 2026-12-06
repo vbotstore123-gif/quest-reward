@@ -632,8 +632,6 @@ function openSubmitMission(missionId){
 
   const modal = document.createElement('div');
   modal.className='modal-bg';
-  
-  // KUNCI FIX: Paksa tampil pake inline style, biar gak kalah sama CSS .modal-bg
   modal.style.cssText = "display:grid !important; position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:99999; place-items:center; padding:20px;";
   
   modal.innerHTML = `
