@@ -368,7 +368,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
-<!-- ================= FIREBASE & SCRIPT ================= -->
+<!-- ================= FIREBASE ================= -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
@@ -389,6 +389,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   window.fireDB = { ref: (path) => ref(database, path), set: set, onValue: onValue };
 </script>
 
+<!-- ================= LOGIC ================= -->
 <script>
 const DBKEY='questly_rewards_v3';
 const SESSIONKEY='questly_session';
