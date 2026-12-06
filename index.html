@@ -148,11 +148,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
 .thumb:hover{transform:scale(1.08)}
 
-/* =========================================
-   MODAL (DIPISAH BIAR GAK BENTROK)
-   ========================================= */
-#imgModal { position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:9999; display:none; place-items:center; padding:20px; }
-#imgModal img { max-width:min(560px,92vw); max-height:80vh; border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:70;display:grid;place-items:center;padding:20px;animation:appear .2s ease}
+.modal-bg img{max-width:min(560px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:authIn .3s cubic-bezier(.2,.9,.3,1)}
+.modal-close{position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 
 .mobile-nav{display:none}
 #sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(10,20,12,.45);z-index:12;backdrop-filter:blur(2px);animation:appear .2s ease}
@@ -160,7 +158,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 @media(max-width:680px){
   .shell{display:block;}
-  .sidebar{position:fixed; left:0; top:0; width:265px; height:100dvh; transform:translateX(-105%); box-shadow:15px 0 45px #101b142b; padding:25px 17px; overflow-y: auto;}
+  .sidebar{position:fixed; left:0; top:0; width:265px; height:100dvh; transform:translateX(-105%); box-shadow:15px 0 45px #101b142b; padding:25px 17px;}
   .sidebar.open{transform:translateX(0);}
   .topbar{height:62px;padding:0 16px; gap: 12px;}
   .menu-toggle{display:inline-grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;width:37px;height:37px;color:var(--ink); flex-shrink: 0;}
@@ -365,8 +363,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </div>
 
 <div class="toast" id="toast"></div>
-<div id="imgModal" onclick="closeImg(event)">
-  <button class="modal-close" onclick="closeImg(event)" style="position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)">✕</button>
+<div id="imgModal" class="modal-bg" hidden onclick="closeImg(event)">
+  <button class="modal-close" onclick="closeImg(event)">✕</button>
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
@@ -632,8 +630,6 @@ function openSubmitMission(missionId){
 
   const modal = document.createElement('div');
   modal.className='modal-bg';
-  modal.style.cssText = "display:grid !important; position:fixed; inset:0; background:rgba(15,25,18,.7); backdrop-filter:blur(4px); z-index:99999; place-items:center; padding:20px;";
-  
   modal.innerHTML = `
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:authIn .3s cubic-bezier(.2,.9,.3,1)">
       <h3 style="margin-top:0">Upload bukti misi</h3>
@@ -786,15 +782,10 @@ function renderSubmissions(){
 
 function showImg(subId){
   const s = db.submissions.find(x=>x.id===subId); if(!s) return;
-  const modal = document.getElementById('imgModal');
-  document.getElementById('imgModalSrc').src = s.image; 
-  modal.style.display = 'grid'; 
+  document.getElementById('imgModalSrc').src = s.image; document.getElementById('imgModal').hidden = false;
 }
 
-function closeImg(ev){ 
-  if(ev && ev.target.tagName==='IMG') return; 
-  document.getElementById('imgModal').style.display = 'none'; 
-}
+function closeImg(ev){ if(ev && ev.target.tagName==='IMG') return; document.getElementById('imgModal').hidden = true; }
 
 function approveSubmission(id){
   const s = db.submissions.find(x=>x.id===id); if(!s||s.status!=='Pending') return;
