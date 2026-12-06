@@ -134,7 +134,7 @@ td select{border:1px solid var(--line);border-radius:8px;padding:6px;background:
 .profile-avatar:hover{transform:rotate(-6deg) scale(1.08)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:60;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:99999;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 30%,#e8f0e2,#edf1e9 70%)}
@@ -363,6 +363,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- INI YANG GUE UBAH: TAMBAH class="modal-bg" -->
 <div id="imgModal" class="modal-bg" hidden onclick="closeImg(event)">
   <button class="modal-close" onclick="closeImg(event)">✕</button>
   <img id="imgModalSrc" alt="Bukti misi">
@@ -622,7 +623,7 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
-// === FUNGSI INI YANG GUE GANTI PAKE VERSI FILE LAMA ===
+// === FUNGSI INI GUE GANTI PAKE VERSI FILE LAMA ===
 function openSubmitMission(missionId){
   const m = db.missions.find(x=>x.id===missionId); const u = me(); if(!m||!u) return;
   if(u.done.includes(m.id)) return toast('Sudah disetujui.');
