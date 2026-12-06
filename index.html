@@ -607,7 +607,7 @@ function renderMissionCards(target,limited){
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled>Sudah selesai</button>';
     else if(pending) actionBtn = '<button class="btn btn-small" disabled>Menunggu owner</button>';
-    else actionBtn = `<button class="btn btn-small" onclick="openSubmitMission('${m.id}')">Selesaikan misi</button>`;
+    else actionBtn = `<button class="btn btn-small" onclick="openSubmitMission('${m.id}')">Upload bukti</button>`;
     const linkHtml = m.link ? `<a class="btn-link" href="${esc(m.link)}" target="_blank" rel="noopener">Buka link ↗</a>` : '';
     return `<article class="card task-card">
       <div><span class="pill">${m.used}/${m.limit} peserta</span> ${statusPill}</div>
