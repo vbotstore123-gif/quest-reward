@@ -76,7 +76,8 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:19px;overflow:hidden;}
 
-.task-card{display:flex;flex-direction:column;gap:9px;animation:fadeUp .45s backwards;transition:transform .22s,border-color .22s;min-width:0;}
+/* DI SINI ANIMASI task-card UDAH GUE HAPUS */
+.task-card{display:flex;flex-direction:column;gap:9px;transition:transform .22s,border-color .22s;min-width:0;}
 .task-card:hover{transform:translateY(-3px);border-color:#c6d9c9}
 .task-card p{color:var(--muted);font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word;}
 .task-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
@@ -148,7 +149,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
 .thumb:hover{transform:scale(1.08)}
 
-/* CSS MODAL (DIPASTIIN BERSIH) */
 .modal-bg{position:fixed;inset:0;background:rgba(15,25,18,.7);backdrop-filter:blur(4px);z-index:99999;display:grid;place-items:center;padding:20px;}
 .modal-bg img{max-width:min(560px,92vw);max-height:80vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);}
 .modal-close{position:absolute;top:16px;right:20px;background:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;color:#203b2b;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -590,9 +590,6 @@ function renderPage(page){
   if(page==='requests') renderOwnerRedeems();
 }
 
-// ==========================================
-// KARTU MISI (DIROMBAK TOTAL)
-// ==========================================
 function renderMissionCards(target,limited){
   const u=me(); if(!u) return;
   const el=document.getElementById(target); if(!el) return;
@@ -638,9 +635,6 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
-// ==========================================
-// POP UP UPLOAD (DIPAKE INLINE STYLE BIAR MUNCUL TERUS)
-// ==========================================
 function openSubmitMission(missionId){
   const m = db.missions.find(x=>x.id===missionId); 
   const u = me(); 
@@ -650,7 +644,6 @@ function openSubmitMission(missionId){
   if(Number(m.used)>=Number(m.limit)) return toast('Kuota habis.');
 
   const modal = document.createElement('div');
-  // INLINE STYLE: GAK BISA DIKALAHIN CSS APAPUN
   modal.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,25,18,0.8);display:grid;place-items:center;padding:20px;z-index:999999;";
   
   modal.innerHTML = `
