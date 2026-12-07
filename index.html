@@ -76,7 +76,7 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:19px;overflow:hidden;}
 
-/* DI SINI ANIMASI task-card UDAH GUE HAPUS */
+/* ANIMASI task-card UDAH GUE HAPUS */
 .task-card{display:flex;flex-direction:column;gap:9px;transition:transform .22s,border-color .22s;min-width:0;}
 .task-card:hover{transform:translateY(-3px);border-color:#c6d9c9}
 .task-card p{color:var(--muted);font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word;}
@@ -635,64 +635,176 @@ function renderMissionCards(target,limited){
   }).join('');
 }
 
-function openSubmitMission(missionId){
-  const m = db.missions.find(x=>x.id===missionId); 
-  const u = me(); 
-  if(!m||!u) return;
-  if(u.done.includes(m.id)) return toast('Sudah disetujui.');
-  if(db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending')) return toast('Masih menunggu konfirmasi.');
-  if(Number(m.used)>=Number(m.limit)) return toast('Kuota habis.');
+// ==========================================
+// FUNGSI openSubmitMission() DARI LU
+// ==========================================
+window.openSubmitMission = function(missionId) {
+  const m = db.missions.find(x => x.id === missionId);
+  const u = me();
+
+  if (!m || !u) {
+    toast('Misi atau akun tidak ditemukan.');
+    return;
+  }
+
+  if (u.done.includes(m.id)) {
+    return toast('Misi sudah disetujui.');
+  }
+
+  if (db.submissions.some(s =>
+    s.user === u.username &&
+    s.missionId === m.id &&
+    s.status === 'Pending'
+  )) {
+    return toast('Masih menunggu konfirmasi.');
+  }
+
+  if (Number(m.used) >= Number(m.limit)) {
+    return toast('Kuota habis.');
+  }
 
   const modal = document.createElement('div');
-  modal.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,25,18,0.8);display:grid;place-items:center;padding:20px;z-index:999999;";
-  
+
+  modal.style.cssText = `
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15,25,18,.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999999;
+  `;
+
   modal.innerHTML = `
-    <div style="background:#fff;border-radius:20px;padding:24px;max-width:min(440px,92vw);width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5);">
-      <h3 style="margin-top:0">Upload Bukti Misi</h3>
-      <p style="color:#778078;font-size:13px;margin-bottom:16px;">Misi: <strong>${esc(m.title)}</strong><br>Hadiah: <strong>+${m.points} poin</strong></p>
-      <div style="display:grid;gap:6px;margin-bottom:16px;">
-        <label style="font-size:12px;font-weight:700;color:#526057;">Gambar bukti (wajib)</label>
-        <input type="file" id="proofFile" accept="image/*" style="width:100%;padding:10px;border:1px solid #dce3dc;border-radius:10px;background:#fff;">
-      </div>
-      <div id="proofPreview" style="margin-bottom:16px;"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button id="proofSubmitBtn" disabled style="background:#286b4b;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:not-allowed;opacity:.5;">Kirim Bukti</button>
-        <button id="proofCancelBtn" style="background:#eef3ed;color:#365744;border:1px solid #dce6dc;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;">Batal</button>
-      </div>
-      <div style="background:#f3f5ed;border:1px solid #e3e8d9;color:#65705e;padding:10px 12px;border-radius:10px;font-size:12px;margin-top:14px;">Maks ~5MB (otomatis dikompres).</div>
-    </div>`;
-  
+    <div style="
+      background:white;
+      border-radius:20px;
+      padding:24px;
+      width:100%;
+      max-width:440px;
+      max-height:90vh;
+      overflow-y:auto;
+      box-shadow:0 30px 80px rgba(0,0,0,.4);
+    ">
+      <h3>Upload Bukti Misi</h3>
+
+      <p style="color:#778078;font-size:13px">
+        Misi: <strong>${esc(m.title)}</strong><br>
+        Hadiah: <strong>+${m.points} poin</strong>
+      </p>
+
+      <label style="font-size:13px;font-weight:700">
+        Pilih gambar bukti
+      </label>
+
+      <input
+        type="file"
+        id="proofFile"
+        accept="image/*"
+        style="width:100%;margin:12px 0;padding:10px"
+      >
+
+      <div id="proofPreview"></div>
+
+      <button id="proofSubmitBtn" disabled class="btn btn-wide">
+        Kirim Bukti
+      </button>
+
+      <button id="proofCancelBtn"
+        class="btn btn-light btn-wide"
+        style="margin-top:10px">
+        Batal
+      </button>
+    </div>
+  `;
+
   document.body.appendChild(modal);
 
   const fileInput = modal.querySelector('#proofFile');
   const preview = modal.querySelector('#proofPreview');
-  const submitBtn = modal.querySelector('#proofSubmitBtn');
-  const cancelBtn = modal.querySelector('#proofCancelBtn');
-  let dataUrl = '';
+  const submit = modal.querySelector('#proofSubmitBtn');
+  const cancel = modal.querySelector('#proofCancelBtn');
 
-  cancelBtn.onclick = () => modal.remove();
+  let imageData = '';
 
-  fileInput.addEventListener('change', ev=>{
-    const file = ev.target.files[0]; if(!file) return;
-    if(!file.type.startsWith('image/')) return toast('Harus gambar.');
-    if(file.size > 5*1024*1024) return toast('Maks 5MB.');
+  cancel.onclick = () => modal.remove();
+
+  fileInput.onchange = async function() {
+    const file = this.files[0];
+
+    imageData = '';
+    submit.disabled = true;
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast('File harus berupa gambar.');
+      this.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast('Ukuran gambar maksimal 5MB.');
+      this.value = '';
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = async (e)=>{
-      dataUrl = await compressImage(e.target.result, 800, 0.7);
-      preview.innerHTML = `<img src="${dataUrl}" style="max-width:100%;border-radius:12px;max-height:220px;object-fit:contain">`;
-      submitBtn.disabled = false;
-      submitBtn.style.opacity = '1';
-      submitBtn.style.cursor = 'pointer';
-    };
-    reader.readAsDataURL(file);
-  });
 
-  submitBtn.onclick = () => {
-    if(!dataUrl) return toast('Pilih gambar.');
-    db.submissions.unshift({ id: genId('s'), user: u.username, missionId: m.id, missionTitle: m.title, points: Number(m.points), image: dataUrl, status: 'Pending', date: new Date().toLocaleString('id-ID') });
-    save(); modal.remove(); refresh(); toast('Bukti terkirim!');
+    reader.onload = async function(e) {
+      try {
+        imageData = await compressImage(
+          e.target.result,
+          800,
+          0.7
+        );
+
+        preview.innerHTML = `
+          <img src="${imageData}"
+            style="
+              width:100%;
+              max-height:220px;
+              object-fit:contain;
+              border-radius:12px;
+              margin:12px 0;
+            ">
+        `;
+
+        submit.disabled = false;
+      } catch (error) {
+        toast('Gagal membaca gambar.');
+      }
+    };
+
+    reader.readAsDataURL(file);
   };
-}
+
+  submit.onclick = function() {
+    if (!imageData) {
+      return toast('Pilih gambar terlebih dahulu.');
+    }
+
+    db.submissions.unshift({
+      id: genId('s'),
+      user: u.username,
+      missionId: m.id,
+      missionTitle: m.title,
+      points: Number(m.points),
+      image: imageData,
+      status: 'Pending',
+      date: new Date().toLocaleString('id-ID')
+    });
+
+    save();
+    modal.remove();
+    refresh();
+
+    toast('Bukti berhasil dikirim!');
+  };
+};
 
 function renderPackages(){
   const packs=[{cost:1000,robux:5},{cost:2000,robux:10},{cost:10000,robux:50}];
