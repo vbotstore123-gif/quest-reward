@@ -17,6 +17,14 @@ a{color:inherit}
 [hidden]{display:none !important}
 body.menu-open { position: fixed; width: 100%; overflow: hidden; }
 
+/* ANIMASI YANG DIPERBOLEHKAN */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{from{transform:translate(0,0)}to{transform:translate(-10px,14px)}}
+@keyframes wiggle{0%,100%{transform:rotate(7deg) scale(1)}50%{transform:rotate(2deg) scale(1.05)}}
+@keyframes authIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes appear{from{opacity:.3;transform:translateY(10px)}to{opacity:1;transform:none}}
+
 .shell{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr);width:100%;}
 .sidebar{background:#17251d;color:#edf3eb;padding:25px 17px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;z-index:15;transition:transform .3s;}
 .brand{display:flex;align-items:center;gap:11px;padding:0 10px;font-size:19px;font-weight:850;letter-spacing:-.6px}
@@ -35,14 +43,14 @@ body.menu-open { position: fixed; width: 100%; overflow: hidden; }
 .side-user small{color:#aab9ad;font-size:11px}
 
 .main{min-width:0;width:100%;display:flex;flex-direction:column;}
-.topbar{height:76px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px);position:sticky;top:0;z-index:5;width:100%;}
+.topbar{height:76px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px);position:sticky;top:0;z-index:5;animation:slideDown .35s ease;width:100%;}
 .top-title{font-size:14px;color:var(--muted)}
 .top-right{display:flex;align-items:center;gap:12px}
 .user-chip{font-size:12px;font-weight:750;background:#eef2ed;padding:8px 12px;border-radius:30px}
 .mobile-brand,.menu-toggle{display:none}
 
 .content{max-width:1160px;padding:36px clamp(18px,4vw,52px) 65px;margin:0 auto;width:100%;flex:1;}
-.page{display:none}
+.page{display:none;animation:appear .32s cubic-bezier(.2,.9,.3,1)}
 .page.active{display:block}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}
 .eyebrow{color:var(--green);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;font-weight:850}
@@ -52,15 +60,19 @@ h2{font-size:23px;letter-spacing:-.6px;margin:5px 0 8px}
 h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .sub{color:var(--muted);max-width:650px;margin:0}
 
-.welcome{background:#e4eddc;border-radius:22px;padding:clamp(24px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative;margin-bottom:19px}
-.welcome:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#d3e5c6;right:8%;top:-145px}
+/* ANIMASI WELCOME */
+.welcome{background:#e4eddc;border-radius:22px;padding:clamp(24px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative;margin-bottom:19px;animation:fadeUp .5s .05s backwards}
+.welcome:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#d3e5c6;right:8%;top:-145px;animation:floaty 8s ease-in-out infinite alternate}
 .welcome-copy{position:relative;z-index:1;max-width:610px}
 .welcome h1{font-size:clamp(24px,4vw,44px);word-break:break-word;}
-.welcome-art{position:relative;z-index:1;flex:none;width:130px;height:130px;border-radius:36px;background:#2c6749;display:grid;place-items:center;color:#e6f2d0;font-size:56px;transform:rotate(7deg);box-shadow:12px 12px 0 #c7dbba}
+.welcome-art{position:relative;z-index:1;flex:none;width:130px;height:130px;border-radius:36px;background:#2c6749;display:grid;place-items:center;color:#e6f2d0;font-size:56px;transform:rotate(7deg);box-shadow:12px 12px 0 #c7dbba;animation:wiggle 6s ease-in-out infinite}
 
+/* ANIMASI STATS */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0 29px}
-.stat,.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;}
-.stat{padding:18px 20px}
+.stat,.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s;min-width:0;}
+.stat{padding:18px 20px;animation:fadeUp .5s backwards}
+.stat:nth-child(1){animation-delay:.1s}.stat:nth-child(2){animation-delay:.18s}.stat:nth-child(3){animation-delay:.26s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(30,48,37,.12)}
 .stat-label{font-size:11px;color:var(--muted);font-weight:700}
 .stat-value{font-size:28px;font-weight:850;letter-spacing:-1px;margin-top:5px}
 .stat-note{font-size:11px;color:var(--muted)}
@@ -69,19 +81,21 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:19px;overflow:hidden;}
 
+/* TASK CARD: TANPA ANIMASI */
 .task-card{display:flex;flex-direction:column;gap:9px;min-width:0;}
 .task-card p{color:var(--muted);font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word;}
 
 .pill{background:#edf3ed;color:#41624b;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}
 .points{font-weight:850;color:var(--green)}
 
-.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:750;white-space:nowrap;}
-.btn:hover{background:#1d583c}
-.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:750;transition:.18s;white-space:nowrap;}
+.btn:hover{background:#1d583c;transform:translateY(-1px);box-shadow:0 8px 18px rgba(40,107,75,.25)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .btn-light{background:#eef3ed;color:#365744;border:1px solid #dce6dc}
-.btn-light:hover{background:#e1ebe1}
+.btn-light:hover{background:#e1ebe1;box-shadow:none}
 .btn-danger{background:#f8e8e8;color:var(--red);border:1px solid #f0d5d5}
-.btn-danger:hover{background:#f2dada}
+.btn-danger:hover{background:#f2dada;box-shadow:none}
 .btn-small{padding:7px 10px;font-size:12px}
 .btn-wide{width:100%}
 .btn-link{display:inline-block;text-decoration:none;background:#eef3ed;color:#365744;border:1px solid #dce6dc;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:750}
@@ -89,14 +103,18 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 
 .field{display:grid;gap:6px;margin:13px 0}
 .field label{font-size:12px;font-weight:750;color:#526057}
-.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #dce3dc;border-radius:10px;background:#fbfcfa;color:var(--ink);outline:none}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#6e9c7c}
+.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #dce3dc;border-radius:10px;background:#fbfcfa;color:var(--ink);outline:none;transition:.18s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#6e9c7c;box-shadow:0 0 0 3px #dcebe1}
 .field textarea{resize:vertical}
 .field input[type=file]{padding:8px;background:#fff}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .empty{border:1px dashed #cfd8cf;border-radius:14px;padding:28px;text-align:center;color:var(--muted);background:#fbfcfa;grid-column:1/-1}
-.package{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* ANIMASI PACKAGE */
+.package{display:flex;justify-content:space-between;align-items:center;gap:12px;animation:fadeUp .45s backwards}
+.package:nth-child(1){animation-delay:.05s}.package:nth-child(2){animation-delay:.13s}.package:nth-child(3){animation-delay:.21s}
+.package:hover{transform:translateY(-3px)}
 .package strong{font-size:25px;letter-spacing:-.8px}
 .package small{color:var(--muted)}
 .notice{background:#f3f5ed;border:1px solid #e3e8d9;color:#65705e;padding:12px 14px;border-radius:11px;font-size:12px;margin-top:13px; line-height: 1.5;}
@@ -115,24 +133,35 @@ td select{border:1px solid var(--line);border-radius:8px;padding:6px;background:
 
 .profile-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .profile-summary{display:flex;align-items:center;gap:14px;margin-bottom:17px}
-.profile-avatar{width:58px;height:58px;border-radius:18px;background:#e1eddf;color:#2e6a4b;display:grid;place-items:center;font-size:25px;font-weight:900}
+.profile-avatar{width:58px;height:58px;border-radius:18px;background:#e1eddf;color:#2e6a4b;display:grid;place-items:center;font-size:25px;font-weight:900;transition:transform .3s}
+.profile-avatar:hover{transform:rotate(-6deg) scale(1.08)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:99999;box-shadow:var(--shadow);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:99999;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* AUTH: ANIMASI */
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 30%,#e8f0e2,#edf1e9 70%)}
-.auth-card{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 20px 60px #203b2b12}
+.auth-card{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 20px 60px #203b2b12;animation:authIn .55s cubic-bezier(.2,.9,.3,1)}
 .auth-card .brand{padding:0;margin-bottom:25px;color:var(--ink)}
 .auth-tabs{display:flex;gap:7px;background:#f0f3ef;padding:4px;border-radius:10px;margin:19px 0}
-.auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;color:#68746a;font-weight:750}
+.auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;color:#68746a;font-weight:750;transition:.18s}
 .auth-tabs button.active{background:white;color:var(--green);box-shadow:0 2px 8px #17251d12}
 .auth-note{font-size:11px;color:var(--muted);margin:15px 0 0}
-.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s}
+.thumb:hover{transform:scale(1.08)}
 
 .mobile-nav{display:none}
-#sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(10,20,12,.45);z-index:12;backdrop-filter:blur(2px)}
+#sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(10,20,12,.45);z-index:12;backdrop-filter:blur(2px);animation:appear .2s ease}
 #sidebarOverlay.show{display:block}
+
+/* ==========================================
+   POP-UP: 100% TANPA ANIMASI
+   ========================================== */
+#uploadModal, #uploadModal * {
+  animation: none !important;
+  transition: none !important;
+}
 
 @media(max-width:680px){
   .shell{display:block;}
@@ -158,23 +187,13 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   .page-head{align-items:flex-start;flex-direction:column;}
   .form-grid{grid-template-columns:1fr 1fr;}
   .mobile-nav{display:flex; position:fixed; bottom:0; left:0; right:0; z-index:10; background:#fff; border-top:1px solid var(--line); padding:7px 5px calc(7px + env(safe-area-inset-bottom)); justify-content:space-around;}
-  .mobile-nav button{background:transparent; border:0; color:#68746a; display:grid; gap:2px; justify-items:center; font-size:9px; font-weight:750; padding:3px 8px;}
-  .mobile-nav button.active{color:var(--green);}
+  .mobile-nav button{background:transparent; border:0; color:#68746a; display:grid; gap:2px; justify-items:center; font-size:9px; font-weight:750; padding:3px 8px; transition:.18s;}
+  .mobile-nav button.active{color:var(--green);transform:translateY(-2px);}
   .mobile-nav span{font-size:18px;}
 }
 @media(max-width:390px){
   .form-grid{grid-template-columns:1fr;}
   .welcome-art{display: none;}
-}
-
-/* SEMUA ANIMASI DI POP-UP DIMATIKAN */
-#uploadModal, #uploadModal * {
-  animation: none !important;
-  transition: none !important;
-}
-#imgModal, #imgModal * {
-  animation: none !important;
-  transition: none !important;
 }
 </style>
 </head>
@@ -660,33 +679,33 @@ function renderMissionCards(target,limited){
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled style="background:#e5e9e3;color:#778078;">Selesai</button>';
     else if(pending) actionBtn = '<button class="btn btn-small" disabled style="background:#fbf3e0;color:#9a6b20;">Menunggu</button>';
-    else actionBtn = `<button class="btn btn-small" type="button" onclick="window.openSubmitMission('${esc(m.id)}')">Upload Bukti</button>`;
+    else actionBtn = '<button class="btn btn-small" type="button" onclick="openSubmitMission(\'' + esc(m.id) + '\')">Upload Bukti</button>';
 
-    const linkHtml = m.link ? `<a class="btn-link" href="${esc(m.link)}" target="_blank" rel="noopener">Buka Link ↗</a>` : '';
+    const linkHtml = m.link ? '<a class="btn-link" href="' + esc(m.link) + '" target="_blank" rel="noopener">Buka Link ↗</a>' : '';
 
-    return `<article class="card task-card" style="border-left:4px solid ${statusColor}; padding-left:20px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-        <span style="background:${statusBg}; color:${statusColor}; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">${statusText}</span>
-        <span style="font-size:11px; color:#778078; font-weight:700;">${m.used}/${m.limit} peserta</span>
-      </div>
-      <h3 style="margin:0 0 6px; font-size:18px; line-height:1.3;">${esc(m.title)}</h3>
-      <p style="margin:0 0 12px; color:#778078; font-size:13px; line-height:1.5;">${esc(m.desc)}</p>
-      <div style="margin-bottom:12px;">${linkHtml}</div>
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed #e5e9e3; gap:8px;">
-        <div style="display:flex; align-items:baseline; gap:4px;">
-          <span style="font-size:22px; font-weight:900; color:#286b4b;">+${Number(m.points).toLocaleString('id-ID')}</span>
-          <span style="font-size:12px; color:#778078; font-weight:600;">poin</span>
-        </div>
-        ${actionBtn}
-      </div>
-    </article>`;
+    return '<article class="card task-card" style="border-left:4px solid ' + statusColor + '; padding-left:20px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">' +
+        '<span style="background:' + statusBg + '; color:' + statusColor + '; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">' + statusText + '</span>' +
+        '<span style="font-size:11px; color:#778078; font-weight:700;">' + m.used + '/' + m.limit + ' peserta</span>' +
+      '</div>' +
+      '<h3 style="margin:0 0 6px; font-size:18px; line-height:1.3;">' + esc(m.title) + '</h3>' +
+      '<p style="margin:0 0 12px; color:#778078; font-size:13px; line-height:1.5;">' + esc(m.desc) + '</p>' +
+      '<div style="margin-bottom:12px;">' + linkHtml + '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed #e5e9e3; gap:8px;">' +
+        '<div style="display:flex; align-items:baseline; gap:4px;">' +
+          '<span style="font-size:22px; font-weight:900; color:#286b4b;">+' + Number(m.points).toLocaleString('id-ID') + '</span>' +
+          '<span style="font-size:12px; color:#778078; font-weight:600;">poin</span>' +
+        '</div>' +
+        actionBtn +
+      '</div>' +
+    '</article>';
   }).join('');
 }
 
 // ==========================================
-// POP UP UPLOAD — 100% NO ANIMATION
+// FUNGSI POP-UP: PAKE onclick BIASA, function BIASA
 // ==========================================
-window.openSubmitMission = function(missionId) {
+function openSubmitMission(missionId) {
   const m = db.missions.find(x => x.id === missionId);
   const u = me();
 
@@ -695,9 +714,8 @@ window.openSubmitMission = function(missionId) {
   if (db.submissions.some(s => s.user === u.username && s.missionId === m.id && s.status === 'Pending')) { return toast('Masih menunggu konfirmasi.'); }
   if (Number(m.used) >= Number(m.limit)) { return toast('Kuota habis.'); }
 
-  // HAPUS DULU MODAL LAMA KALAU ADA
-  const old = document.getElementById('uploadModal');
-  if(old) old.remove();
+  const existing = document.getElementById('uploadModal');
+  if (existing) existing.remove();
 
   const modal = document.createElement('div');
   modal.id = 'uploadModal';
@@ -759,7 +777,7 @@ window.openSubmitMission = function(missionId) {
     refresh();
     toast('Bukti berhasil dikirim!');
   });
-};
+}
 
 // ==========================================
 // FUNGSI REFERRAL
@@ -805,7 +823,7 @@ function applyReferralFromDash(){
 function renderPackages(){
   const packs=[{cost:1000,robux:5},{cost:2000,robux:10},{cost:10000,robux:50}];
   const el=document.getElementById('packages'); if(!el) return;
-  el.innerHTML=packs.map(p=>`<div class="card package"><div><div class="eyebrow">Reward package</div><h3>${p.robux} Robux</h3><small>${p.cost.toLocaleString('id-ID')} poin</small></div><strong>${p.robux} <span style="color:#8a9b8c;font-size:13px">R$</span></strong></div>`).join('');
+  el.innerHTML=packs.map(p=>'<div class="card package"><div><div class="eyebrow">Reward package</div><h3>' + p.robux + ' Robux</h3><small>' + p.cost.toLocaleString('id-ID') + ' poin</small></div><strong>' + p.robux + ' <span style="color:#8a9b8c;font-size:13px">R$</span></strong></div>').join('');
 }
 
 function submitRedeem(){
@@ -825,7 +843,7 @@ function submitRedeem(){
 function renderHistory(id){
   const rows=db.redeems.filter(r=>r.user===current); const el=document.getElementById(id); if(!el) return;
   el.innerHTML = rows.length
-    ? `<table><thead><tr><th>Tanggal</th><th>Username Roblox</th><th>Reward</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.roblox)}</td><td>${r.robux} Robux</td><td class="status ${r.status==='Selesai'?'done':''}">${esc(r.status)}</td></tr>`).join('')}</tbody></table>`
+    ? '<table><thead><tr><th>Tanggal</th><th>Username Roblox</th><th>Reward</th><th>Status</th></tr></thead><tbody>' + rows.map(r=>'<tr><td>' + esc(r.date) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' Robux</td><td class="status ' + (r.status==='Selesai'?'done':'') + '">' + esc(r.status) + '</td></tr>').join('') + '</tbody></table>'
     : '<div class="empty">Belum ada riwayat redeem.</div>';
 }
 
@@ -865,13 +883,13 @@ function renderOwnerMissions(){
   const el=document.getElementById('ownerMissionTable'); if(!el) return;
   el.innerHTML = db.missions.length
     ? '<table><thead><tr><th>Nama misi</th><th>Link</th><th>Poin</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
-      db.missions.map(m=>`<tr>
-        <td>${esc(m.title)}</td>
-        <td>${m.link?`<a href="${esc(m.link)}" target="_blank" rel="noopener" class="btn-link">Buka ↗</a>`:'<span class="muted">—</span>'}</td>
-        <td>${m.points}</td><td>${m.used}/${m.limit}</td>
-        <td class="status ${m.used>=m.limit?'':'done'}">${m.used>=m.limit?'Kuota habis':'Aktif'}</td>
-        <td><button class="btn btn-danger btn-small" onclick="deleteMission('${m.id}')">Hapus</button></td>
-      </tr>`).join('') + '</tbody></table>'
+      db.missions.map(m=>'<tr>' +
+        '<td>' + esc(m.title) + '</td>' +
+        '<td>' + (m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener" class="btn-link">Buka ↗</a>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + m.points + '</td><td>' + m.used + '/' + m.limit + '</td>' +
+        '<td class="status ' + (m.used>=m.limit?'':'done') + '">' + (m.used>=m.limit?'Kuota habis':'Aktif') + '</td>' +
+        '<td><button class="btn btn-danger btn-small" onclick="deleteMission(\'' + m.id + '\')">Hapus</button></td>' +
+      '</tr>').join('') + '</tbody></table>'
     : '<div class="empty">Belum ada misi.</div>';
 }
 
@@ -891,22 +909,22 @@ function renderSubmissions(){
       const statusClass = s.status==='Disetujui'?'ok':s.status==='Ditolak'?'bad':'warn';
       let actions = '';
       if(s.status==='Pending'){
-        actions = `<div class="table-actions">
-          <button class="btn btn-small" onclick="approveSubmission('${s.id}')">Setujui</button>
-          <button class="btn btn-danger btn-small" onclick="rejectSubmission('${s.id}')">Tolak</button>
-        </div>`;
+        actions = '<div class="table-actions">' +
+          '<button class="btn btn-small" onclick="approveSubmission(\'' + s.id + '\')">Setujui</button>' +
+          '<button class="btn btn-danger btn-small" onclick="rejectSubmission(\'' + s.id + '\')">Tolak</button>' +
+        '</div>';
       } else {
-        actions = `<div class="table-actions">
-          <button class="btn btn-danger btn-small" onclick="deleteSubmission('${s.id}')">Hapus</button>
-        </div>`;
+        actions = '<div class="table-actions">' +
+          '<button class="btn btn-danger btn-small" onclick="deleteSubmission(\'' + s.id + '\')">Hapus</button>' +
+        '</div>';
       }
-      return `<tr>
-        <td><strong>${esc(s.user)}</strong></td><td>${esc(s.missionTitle)}</td><td>${s.points}</td>
-        <td><img class="thumb" src="${s.image}" alt="bukti" onclick="showImg('${s.id}')"></td>
-        <td>${esc(s.date)}</td>
-        <td><span class="pill ${statusClass}">${esc(s.status)}</span></td>
-        <td>${actions}</td>
-      </tr>`;
+      return '<tr>' +
+        '<td><strong>' + esc(s.user) + '</strong></td><td>' + esc(s.missionTitle) + '</td><td>' + s.points + '</td>' +
+        '<td><img class="thumb" src="' + s.image + '" alt="bukti" onclick="showImg(\'' + s.id + '\')"></td>' +
+        '<td>' + esc(s.date) + '</td>' +
+        '<td><span class="pill ' + statusClass + '">' + esc(s.status) + '</span></td>' +
+        '<td>' + actions + '</td>' +
+      '</tr>';
     }).join('') + '</tbody></table>';
 }
 
@@ -927,7 +945,7 @@ function approveSubmission(id){
   const m = db.missions.find(x=>x.id===s.missionId); if(m) m.used = (Number(m.used)||0) + 1;
 
   db.submissions.forEach(x=>{ if(x.id!==id && x.user===s.user && x.missionId===s.missionId && x.status==='Pending') x.status='Ditolak'; });
-  s.status='Disetujui'; save(); refresh(); toast(`Disetujui. +${s.points} poin.`);
+  s.status='Disetujui'; save(); refresh(); toast('Disetujui. +' + s.points + ' poin.');
 }
 
 function rejectSubmission(id){
@@ -946,12 +964,12 @@ function renderUsers(){
   const el=document.getElementById('userTable'); const totalEl=document.getElementById('userTotal'); if(!el) return;
   if(totalEl) totalEl.textContent=db.users.length+' akun';
   el.innerHTML='<table><thead><tr><th>Username</th><th>Role</th><th>Poin</th><th>Misi OK</th><th>Referral</th><th>Aksi</th></tr></thead><tbody>'+
-    db.users.map(u=>`<tr>
-      <td><strong>${esc(u.username)}</strong></td><td>${u.role==='owner'?'Owner':'User'}</td>
-      <td>${(Number(u.points)||0).toLocaleString('id-ID')}</td><td>${u.done.length}</td>
-      <td><code style="background:#f0f3ef;padding:2px 6px;border-radius:4px;">${esc(u.referralCode||'-')}</code>${u.referredBy?` <small style="color:#778078;">(dari ${esc(u.referredBy)})</small>`:''}</td>
-      <td>${u.role==='owner'?'<span class="muted">Protected</span>':`<button class="btn btn-danger btn-small" onclick="deleteUser('${esc(u.username)}')">Hapus</button>`}</td>
-    </tr>`).join('')+'</tbody></table>';
+    db.users.map(u=>'<tr>' +
+      '<td><strong>' + esc(u.username) + '</strong></td><td>' + (u.role==='owner'?'Owner':'User') + '</td>' +
+      '<td>' + (Number(u.points)||0).toLocaleString('id-ID') + '</td><td>' + u.done.length + '</td>' +
+      '<td><code style="background:#f0f3ef;padding:2px 6px;border-radius:4px;">' + esc(u.referralCode||'-') + '</code>' + (u.referredBy ? ' <small style="color:#778078;">(dari ' + esc(u.referredBy) + ')</small>' : '') + '</td>' +
+      '<td>' + (u.role==='owner'?'<span class="muted">Protected</span>':'<button class="btn btn-danger btn-small" onclick="deleteUser(\'' + esc(u.username) + '\')">Hapus</button>') + '</td>' +
+    '</tr>').join('')+'</tbody></table>';
 }
 
 function deleteUser(name){
@@ -966,10 +984,10 @@ function renderOwnerRedeems(){
   const el=document.getElementById('ownerRedeemTable'); if(!el) return;
   el.innerHTML = db.redeems.length
     ? '<table><thead><tr><th>Pemilik</th><th>Username Roblox</th><th>Reward</th><th>Poin</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>' +
-      db.redeems.map(r=>`<tr>
-        <td>${esc(r.user)}</td><td>${esc(r.roblox)}</td><td>${r.robux} R$</td><td>${r.cost.toLocaleString('id-ID')}</td><td>${esc(r.date)}</td>
-        <td><select onchange="updateRedeem('${r.id}',this.value)">${['Pending','Diproses','Selesai','Ditolak'].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
-      </tr>`).join('') + '</tbody></table>'
+      db.redeems.map(r=>'<tr>' +
+        '<td>' + esc(r.user) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' R$</td><td>' + r.cost.toLocaleString('id-ID') + '</td><td>' + esc(r.date) + '</td>' +
+        '<td><select onchange="updateRedeem(\'' + r.id + '\',this.value)">' + ['Pending','Diproses','Selesai','Ditolak'].map(s=>'<option ' + (r.status===s?'selected':'') + '>' + s + '</option>').join('') + '</select></td>' +
+      '</tr>').join('') + '</tbody></table>'
     : '<div class="empty">Belum ada redeem.</div>';
 }
 
