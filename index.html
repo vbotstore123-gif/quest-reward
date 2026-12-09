@@ -612,7 +612,7 @@ function renderMissionCards(target,limited){
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled style="background:#e5e9e3;color:#778078;">Selesai</button>';
     else if(pending) actionBtn = '<button class="btn btn-small" disabled style="background:#fbf3e0;color:#9a6b20;">Menunggu</button>';
-    else actionBtn = `<button class="btn btn-small" onclick="openSubmitMission('${m.id}')">Upload Bukti</button>`;
+    else actionBtn = `<button class="btn btn-small" data-submit-mission="${esc(m.id)}">Upload Bukti</button>`;
 
     const linkHtml = m.link ? `<a class="btn-link" href="${esc(m.link)}" target="_blank" rel="noopener">Buka Link ↗</a>` : '';
 
@@ -983,6 +983,20 @@ window.addEventListener('DOMContentLoaded', () => {
     syncFirebase();
     checkAutoLogin();
   }, 500);
+});
+
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('[data-submit-mission]');
+
+  if (!button) return;
+
+  const missionId = button.getAttribute('data-submit-mission');
+
+  if (typeof window.openSubmitMission === 'function') {
+    window.openSubmitMission(missionId);
+  } else {
+    alert('Fungsi upload bukti tidak ditemukan. Periksa script.');
+  }
 });
 </script>
 </body>
