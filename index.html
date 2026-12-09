@@ -188,6 +188,14 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   .form-grid{grid-template-columns:1fr;}
   .welcome-art{display: none;}
 }
+
+/* =========================================
+   MATIKAN ANIMASI DI DALAM POP-UP
+   ========================================= */
+.modal-bg, .modal-bg * {
+  animation: none !important;
+  transition: none !important;
+}
 </style>
 </head>
 <body>
@@ -254,7 +262,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
       <div class="stat"><div class="stat-label">Menunggu konfirmasi</div><div class="stat-value" id="dashPending">0</div><div class="stat-note">Bukti misi / redeem yang diproses</div></div>
     </div>
     
-    <!-- REFERRAL DI HOME -->
     <div class="section-row"><div><div class="eyebrow">Undang teman</div><h2>Referral</h2></div></div>
     <div class="card" style="margin-bottom:15px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
