@@ -254,6 +254,28 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
       <div class="stat"><div class="stat-label">Menunggu konfirmasi</div><div class="stat-value" id="dashPending">0</div><div class="stat-note">Bukti misi / redeem yang diproses</div></div>
     </div>
     
+    <!-- REFERRAL DI HOME -->
+    <div class="section-row"><div><div class="eyebrow">Undang teman</div><h2>Referral</h2></div></div>
+    <div class="card" style="margin-bottom:15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div class="stat-label">KODE REFERRAL KAMU</div>
+          <div style="font-size:28px; font-weight:900; letter-spacing:4px; color:var(--green); margin-top:4px;" id="dashReferralCode">------</div>
+          <p class="sub" style="margin-top:6px;">Bagikan kode ini. Kamu & temanmu dapat <strong>+300 poin</strong>.</p>
+        </div>
+        <button class="btn" onclick="copyReferral()">📋 Copy Kode</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:15px;">
+      <h3>Masukkan Kode Referral</h3>
+      <p class="sub">Punya kode dari teman? Masukkan di sini (hanya bisa sekali).</p>
+      <div class="form-grid">
+        <div class="field"><label>Kode Referral</label><input id="dashUseReferralCode" placeholder="Contoh: AB12CD" maxlength="6" style="text-transform:uppercase;"></div>
+      </div>
+      <button class="btn" onclick="applyReferralFromDash()">Pakai Kode</button>
+      <div id="dashReferralStatus" class="notice" style="display:none;"></div>
+    </div>
+    
     <div class="section-row">
       <div><div class="eyebrow">Mulai dari sini</div><h2>Misi pilihan</h2></div>
       <button class="btn btn-light btn-small" onclick="go('missions')">Semua misi</button>
@@ -312,28 +334,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div class="field"><label>Ulangi password baru</label><input id="confirmPassword" type="password" autocomplete="new-password"></div>
         <button class="btn" onclick="changePassword()">Simpan password baru</button>
       </div>
-    </div>
-    
-    <!-- REFERRAL CARD -->
-    <div class="section-row"><h2>Undang Teman</h2></div>
-    <div class="card" style="margin-bottom:15px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div>
-          <div class="stat-label">KODE REFERRAL KAMU</div>
-          <div style="font-size:28px; font-weight:900; letter-spacing:4px; color:var(--green); margin-top:4px;" id="myReferralCode">------</div>
-          <p class="sub" style="margin-top:6px;">Bagikan kode ini. Kamu & temanmu dapat <strong>+300 poin</strong>.</p>
-        </div>
-        <button class="btn" onclick="copyReferral()">📋 Copy Kode</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Masukkan Kode Referral</h3>
-      <p class="sub">Punya kode dari teman? Masukkan di sini (hanya bisa sekali).</p>
-      <div class="form-grid">
-        <div class="field"><label>Kode Referral</label><input id="useReferralCode" placeholder="Contoh: AB12CD" maxlength="6" style="text-transform:uppercase;"></div>
-      </div>
-      <button class="btn" onclick="applyReferral()">Pakai Kode</button>
-      <div id="referralStatus" class="notice" style="display:none;"></div>
     </div>
     
     <div class="section-row"><h2>Aktivitas redeem</h2></div>
@@ -425,9 +425,8 @@ function defaultDB(){
 
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
-// Generate kode referral 6 karakter (uppercase + angka)
 function generateReferralCode(){
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // exclude 0, O, I, 1 biar gak bingung
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for(let i=0;i<6;i++){
     code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -466,7 +465,6 @@ function syncFirebase(){
     if(data) {
       db = data; 
       db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
-      // pastiin setiap user punya referralCode
       db.users.forEach(u=>{ if(!u.referralCode) u.referralCode = generateReferralCode(); u.referredBy ||= null; });
       if(current) {
         refresh(); 
@@ -519,7 +517,6 @@ function authenticate(){
     if(user) return toast('Username sudah dipakai.');
     if(name.toLowerCase()==='admin') return toast('Username tidak tersedia.');
     
-    // Cek kode referral
     const refInput = (document.getElementById('authReferral').value||'').trim().toUpperCase();
     let referrer = null;
     if(refInput){
@@ -531,16 +528,14 @@ function authenticate(){
       username:name,
       password:pass,
       role:'user',
-      points:0,
+      points: referrer ? 300 : 0,
       done:[],
       referralCode: generateReferralCode(),
       referredBy: referrer ? referrer.username : null
     };
     
-    // Kalau pakai referral, kasih bonus 300 poin ke dua-duanya
     if(referrer){
       referrer.points = (Number(referrer.points)||0) + 300;
-      user.points = 300;
     }
     
     db.users.push(user); save(); 
@@ -642,8 +637,7 @@ function refresh(){
   document.getElementById('profileInitial').textContent=u.username[0].toUpperCase();
   document.getElementById('profileRole').textContent=u.role.toUpperCase();
   
-  // Set kode referral di profile
-  document.getElementById('myReferralCode').textContent = u.referralCode || '------';
+  document.getElementById('dashReferralCode').textContent = u.referralCode || '------';
 
   renderPackages(); renderMissionCards('dashMissions',true); renderMissionCards('missionList',false);
   renderHistory('myRedeemHistory'); renderHistory('profileHistory');
@@ -707,9 +701,9 @@ function renderMissionCards(target,limited){
 }
 
 // ==========================================
-// FUNGSI openSubmitMission() PAKE onclick LANGSUNG
+// FUNGSI openSubmitMission PAKE GLOBAL WINDOW
 // ==========================================
-function openSubmitMission(missionId) {
+window.openSubmitMission = function(missionId) {
   const m = db.missions.find(x => x.id === missionId);
   const u = me();
 
@@ -875,7 +869,7 @@ function openSubmitMission(missionId) {
 
     toast('Bukti berhasil dikirim!');
   };
-}
+};
 
 // ==========================================
 // FUNGSI REFERRAL
@@ -896,12 +890,12 @@ function copyReferral(){
   }
 }
 
-function applyReferral(){
+function applyReferralFromDash(){
   const u = me(); if(!u) return;
   if(u.role === 'owner') return toast('Owner tidak bisa pakai kode referral.');
   if(u.referredBy) return toast('Kamu sudah pernah pakai kode referral.');
   
-  const input = document.getElementById('useReferralCode');
+  const input = document.getElementById('dashUseReferralCode');
   const code = (input.value||'').trim().toUpperCase();
   if(!code) return toast('Masukkan kode referral.');
   
@@ -910,16 +904,13 @@ function applyReferral(){
   if(referrer.username === u.username) return toast('Tidak bisa pakai kode sendiri.');
   if(referrer.role === 'owner') return toast('Kode owner tidak bisa dipakai.');
   
-  // Cek referrer udah punya berapa yang diundang
-  // (gak dibatasi, tapi bisa dikasih limit kalau mau)
-  
   u.points = (Number(u.points)||0) + 300;
   u.referredBy = referrer.username;
   referrer.points = (Number(referrer.points)||0) + 300;
   
   save();
   input.value = '';
-  const status = document.getElementById('referralStatus');
+  const status = document.getElementById('dashReferralStatus');
   status.style.display = 'block';
   status.className = 'notice';
   status.textContent = '✅ Berhasil! Kamu dapat +300 poin. ' + referrer.username + ' juga dapat +300 poin.';
