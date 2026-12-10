@@ -17,13 +17,15 @@ a{color:inherit}
 [hidden]{display:none !important}
 body.menu-open { position: fixed; width: 100%; overflow: hidden; }
 
-/* ANIMASI YANG DIPERBOLEHKAN */
+/* ============ ANIMASI ============ */
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes floaty{from{transform:translate(0,0)}to{transform:translate(-10px,14px)}}
 @keyframes wiggle{0%,100%{transform:rotate(7deg) scale(1)}50%{transform:rotate(2deg) scale(1.05)}}
 @keyframes authIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes appear{from{opacity:.3;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(40,107,75,.4)}50%{box-shadow:0 0 0 8px rgba(40,107,75,0)}}
 
 .shell{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr);width:100%;}
 .sidebar{background:#17251d;color:#edf3eb;padding:25px 17px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;z-index:15;transition:transform .3s;}
@@ -60,14 +62,12 @@ h2{font-size:23px;letter-spacing:-.6px;margin:5px 0 8px}
 h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .sub{color:var(--muted);max-width:650px;margin:0}
 
-/* ANIMASI WELCOME */
 .welcome{background:#e4eddc;border-radius:22px;padding:clamp(24px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;position:relative;margin-bottom:19px;animation:fadeUp .5s .05s backwards}
 .welcome:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#d3e5c6;right:8%;top:-145px;animation:floaty 8s ease-in-out infinite alternate}
 .welcome-copy{position:relative;z-index:1;max-width:610px}
 .welcome h1{font-size:clamp(24px,4vw,44px);word-break:break-word;}
 .welcome-art{position:relative;z-index:1;flex:none;width:130px;height:130px;border-radius:36px;background:#2c6749;display:grid;place-items:center;color:#e6f2d0;font-size:56px;transform:rotate(7deg);box-shadow:12px 12px 0 #c7dbba;animation:wiggle 6s ease-in-out infinite}
 
-/* ANIMASI STATS */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0 29px}
 .stat,.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s;min-width:0;}
 .stat{padding:18px 20px;animation:fadeUp .5s backwards}
@@ -81,24 +81,37 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:19px;overflow:hidden;}
 
-/* TASK CARD: TANPA ANIMASI */
-.task-card{display:flex;flex-direction:column;gap:9px;min-width:0;}
-.task-card p{color:var(--muted);font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word;}
+/* KARTU MISI: ANIMASI ADA, TAPI TIDAK BIKIN POP-UP IKUT GERAK */
+.mission-card{display:flex;flex-direction:row;gap:14px;padding:16px;align-items:stretch;min-width:0;animation:fadeUp .45s backwards;}
+.mission-card:nth-child(1){animation-delay:.05s}
+.mission-card:nth-child(2){animation-delay:.1s}
+.mission-card:nth-child(3){animation-delay:.15s}
+.mission-card:nth-child(4){animation-delay:.2s}
+.mission-icon{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:white;background:var(--green);}
+.mission-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.mission-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+.mission-title{font-size:16px;font-weight:800;margin:0;line-height:1.3;}
+.mission-badge{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.mission-desc{color:var(--muted);font-size:12px;margin:0;line-height:1.5;word-break:break-word;}
+.mission-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;}
+.mission-points{font-size:18px;font-weight:900;color:var(--green);}
+.mission-points small{font-size:10px;color:var(--muted);font-weight:600;margin-left:2px;}
+.mission-slots{font-size:10px;color:var(--muted);font-weight:700;}
 
 .pill{background:#edf3ed;color:#41624b;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}
-.points{font-weight:850;color:var(--green)}
 
 .btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:750;transition:.18s;white-space:nowrap;}
 .btn:hover{background:#1d583c;transform:translateY(-1px);box-shadow:0 8px 18px rgba(40,107,75,.25)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-upload{animation:pulseBtn 2.4s ease-in-out infinite}
 .btn-light{background:#eef3ed;color:#365744;border:1px solid #dce6dc}
 .btn-light:hover{background:#e1ebe1;box-shadow:none}
 .btn-danger{background:#f8e8e8;color:var(--red);border:1px solid #f0d5d5}
 .btn-danger:hover{background:#f2dada;box-shadow:none}
-.btn-small{padding:7px 10px;font-size:12px}
+.btn-small{padding:7px 12px;font-size:11px}
 .btn-wide{width:100%}
-.btn-link{display:inline-block;text-decoration:none;background:#eef3ed;color:#365744;border:1px solid #dce6dc;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:750}
+.btn-link{display:inline-block;text-decoration:none;background:#eef3ed;color:#365744;border:1px solid #dce6dc;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:750}
 .btn-link:hover{background:#e1ebe1}
 
 .field{display:grid;gap:6px;margin:13px 0}
@@ -111,7 +124,6 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px}
 .form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .empty{border:1px dashed #cfd8cf;border-radius:14px;padding:28px;text-align:center;color:var(--muted);background:#fbfcfa;grid-column:1/-1}
 
-/* ANIMASI PACKAGE */
 .package{display:flex;justify-content:space-between;align-items:center;gap:12px;animation:fadeUp .45s backwards}
 .package:nth-child(1){animation-delay:.05s}.package:nth-child(2){animation-delay:.13s}.package:nth-child(3){animation-delay:.21s}
 .package:hover{transform:translateY(-3px)}
@@ -140,7 +152,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#203b2b;color:#fff;padding:11px 17px;border-radius:10px;z-index:99999;box-shadow:var(--shadow);transition:.25s cubic-bezier(.2,.9,.3,1);font-size:13px;font-weight:700;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* AUTH: ANIMASI */
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 30%,#e8f0e2,#edf1e9 70%)}
 .auth-card{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 20px 60px #203b2b12;animation:authIn .55s cubic-bezier(.2,.9,.3,1)}
 .auth-card .brand{padding:0;margin-bottom:25px;color:var(--ink)}
@@ -156,12 +167,11 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #sidebarOverlay.show{display:block}
 
 /* ==========================================
-   POP-UP: 100% TANPA ANIMASI
+   POP-UP: ANIMASI KHUSUS, TAPI TOMBOL/KONTEN GAK GERAK
    ========================================== */
-#uploadModal, #uploadModal * {
-  animation: none !important;
-  transition: none !important;
-}
+#uploadModal { animation: appear .2s ease; }
+#uploadModal > div { animation: popIn .25s cubic-bezier(.2,.9,.3,1); }
+#uploadModal button { animation: none !important; transition: background .18s !important; }
 
 @media(max-width:680px){
   .shell{display:block;}
@@ -186,6 +196,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   .grid,.profile-layout{grid-template-columns:1fr;}
   .page-head{align-items:flex-start;flex-direction:column;}
   .form-grid{grid-template-columns:1fr 1fr;}
+  .mission-card{padding:14px;gap:10px;}
+  .mission-icon{width:44px;height:44px;font-size:20px;}
   .mobile-nav{display:flex; position:fixed; bottom:0; left:0; right:0; z-index:10; background:#fff; border-top:1px solid var(--line); padding:7px 5px calc(7px + env(safe-area-inset-bottom)); justify-content:space-around;}
   .mobile-nav button{background:transparent; border:0; color:#68746a; display:grid; gap:2px; justify-items:center; font-size:9px; font-weight:750; padding:3px 8px; transition:.18s;}
   .mobile-nav button.active{color:var(--green);transform:translateY(-2px);}
@@ -395,7 +407,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 <div class="toast" id="toast"></div>
 
-<!-- ================= FIREBASE ================= -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
@@ -416,7 +427,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   window.fireDB = { ref: (path) => ref(database, path), set: set, onValue: onValue };
 </script>
 
-<!-- ================= LOGIC ================= -->
 <script>
 const DBKEY='questly_rewards_v3';
 const SESSIONKEY='questly_session';
@@ -430,9 +440,7 @@ function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return 
 function generateReferralCode(){
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
-  for(let i=0;i<6;i++){
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
+  for(let i=0;i<6;i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
   return code;
 }
 
@@ -453,10 +461,7 @@ db.missions.forEach(m=>{ m.id ||= 'q'+Math.random().toString(36).slice(2,9); m.p
 function save(){
   try{
     localStorage.setItem(DBKEY, JSON.stringify(db));
-    if(window.fireDB) {
-      window.fireDB.set(window.fireDB.ref('questly_data'), db)
-        .catch(e=>console.error('Firebase error:', e));
-    }
+    if(window.fireDB) window.fireDB.set(window.fireDB.ref('questly_data'), db).catch(e=>console.error('Firebase error:', e));
   }catch(e){ console.error('Save error:',e); }
 }
 
@@ -526,19 +531,8 @@ function authenticate(){
       if(!referrer) return toast('Kode referral tidak valid.');
     }
     
-    user = {
-      username:name,
-      password:pass,
-      role:'user',
-      points: referrer ? 300 : 0,
-      done:[],
-      referralCode: generateReferralCode(),
-      referredBy: referrer ? referrer.username : null
-    };
-    
-    if(referrer){
-      referrer.points = (Number(referrer.points)||0) + 300;
-    }
+    user = {username:name,password:pass,role:'user',points: referrer ? 300 : 0,done:[],referralCode: generateReferralCode(),referredBy: referrer ? referrer.username : null};
+    if(referrer) referrer.points = (Number(referrer.points)||0) + 300;
     
     db.users.push(user); save(); 
     toast(referrer ? 'Akun dibuat! +300 poin bonus referral 🎉' : 'Akun dibuat.');
@@ -556,29 +550,13 @@ function checkAutoLogin(){
   const savedSession = localStorage.getItem(SESSIONKEY);
   if(savedSession){
     const user = db.users.find(u => u.username === savedSession);
-    if(user){
-      current = user.username;
-      openApp();
-      return true;
-    }
+    if(user){ current = user.username; openApp(); return true; }
   }
   return false;
 }
 
-function openApp(){
-  document.getElementById('authScreen').hidden = true;
-  document.getElementById('appShell').hidden = false;
-  refresh(); go('dashboard');
-}
-
-function logout(){
-  current=null;
-  localStorage.removeItem(SESSIONKEY);
-  document.getElementById('appShell').hidden = true;
-  document.getElementById('authScreen').hidden = false;
-  document.getElementById('authUsername').value=''; document.getElementById('authPassword').value='';
-  setAuthMode('login');
-}
+function openApp(){ document.getElementById('authScreen').hidden = true; document.getElementById('appShell').hidden = false; refresh(); go('dashboard'); }
+function logout(){ current=null; localStorage.removeItem(SESSIONKEY); document.getElementById('appShell').hidden = true; document.getElementById('authScreen').hidden = false; document.getElementById('authUsername').value=''; document.getElementById('authPassword').value=''; setAuthMode('login'); }
 
 const titles={dashboard:'Ruang kamu untuk mengumpulkan reward.',missions:'Pilih aktivitas, upload bukti.',redeem:'Tukarkan poin dengan reward.',profile:'Pengaturan dan informasi akun.',users:'Kelola akun pengguna.',manage:'Buat dan atur misi.',submissions:'Konfirmasi bukti misi.',requests:'Periksa permintaan penukaran.'};
 
@@ -595,28 +573,14 @@ let scrollPosition = 0;
 function toggleMenu(){
   const sb=document.getElementById('sidebar'); const ov=document.getElementById('sidebarOverlay');
   const willOpen=!sb.classList.contains('open');
-  sb.classList.toggle('open',willOpen); 
-  ov.classList.toggle('show',willOpen);
-  
-  if(willOpen){ 
-    scrollPosition = window.scrollY;
-    document.body.classList.add('menu-open');
-    document.body.style.top = `-${scrollPosition}px`;
-  } else { 
-    document.body.classList.remove('menu-open');
-    document.body.style.top = '';
-    window.scrollTo(0, scrollPosition);
-  }
+  sb.classList.toggle('open',willOpen); ov.classList.toggle('show',willOpen);
+  if(willOpen){ scrollPosition = window.scrollY; document.body.classList.add('menu-open'); document.body.style.top = `-${scrollPosition}px`; }
+  else { document.body.classList.remove('menu-open'); document.body.style.top = ''; window.scrollTo(0, scrollPosition); }
 }
 function closeMenu(){
-  const sb = document.getElementById('sidebar');
-  const ov = document.getElementById('sidebarOverlay');
+  const sb = document.getElementById('sidebar'); const ov = document.getElementById('sidebarOverlay');
   if(!sb.classList.contains('open')) return;
-  sb.classList.remove('open');
-  ov.classList.remove('show');
-  document.body.classList.remove('menu-open');
-  document.body.style.top = '';
-  window.scrollTo(0, scrollPosition);
+  sb.classList.remove('open'); ov.classList.remove('show'); document.body.classList.remove('menu-open'); document.body.style.top = ''; window.scrollTo(0, scrollPosition);
 }
 
 function refresh(){
@@ -638,7 +602,6 @@ function refresh(){
   document.getElementById('profileName').textContent=u.username;
   document.getElementById('profileInitial').textContent=u.username[0].toUpperCase();
   document.getElementById('profileRole').textContent=u.role.toUpperCase();
-  
   document.getElementById('dashReferralCode').textContent = u.referralCode || '------';
 
   renderPackages(); renderMissionCards('dashMissions',true); renderMissionCards('missionList',false);
@@ -664,51 +627,51 @@ function renderMissionCards(target,limited){
   if(limited) items=items.slice(0,2);
   if(!items.length){ el.innerHTML='<div class="empty">Belum ada misi.</div>'; return; }
 
-  el.innerHTML = items.map(m=>{
+  el.innerHTML = items.map((m, i)=>{
     const approved = u.done.includes(m.id);
     const pending = db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Pending');
     const rejected = db.submissions.some(s=>s.user===u.username && s.missionId===m.id && s.status==='Ditolak');
     
-    let statusColor = '#778078';
-    let statusText = 'Tersedia';
-    let statusBg = '#f4f5f2';
-    if(approved){ statusColor = '#286b4b'; statusText = 'Disetujui'; statusBg = '#e1f0e5'; }
-    else if(pending){ statusColor = '#9a6b20'; statusText = 'Menunggu'; statusBg = '#fbf3e0'; }
-    else if(rejected){ statusColor = '#a64242'; statusText = 'Ditolak'; statusBg = '#f8e8e8'; }
+    let statusColor = '#778078'; let statusText = 'Tersedia'; let statusBg = '#f4f5f2'; let icon = '✨';
+    if(approved){ statusColor = '#286b4b'; statusText = 'Disetujui'; statusBg = '#e1f0e5'; icon = '✓'; }
+    else if(pending){ statusColor = '#9a6b20'; statusText = 'Menunggu'; statusBg = '#fbf3e0'; icon = '⏳'; }
+    else if(rejected){ statusColor = '#a64242'; statusText = 'Ditolak'; statusBg = '#f8e8e8'; icon = '✕'; }
 
     let actionBtn = '';
     if(approved) actionBtn = '<button class="btn btn-small" disabled style="background:#e5e9e3;color:#778078;">Selesai</button>';
     else if(pending) actionBtn = '<button class="btn btn-small" disabled style="background:#fbf3e0;color:#9a6b20;">Menunggu</button>';
-    else actionBtn = '<button class="btn btn-small" type="button" onclick="openSubmitMission(\'' + esc(m.id) + '\')">Upload Bukti</button>';
+    else actionBtn = '<button class="btn btn-small btn-upload" type="button" onclick="window.openSubmitMission(\'' + esc(m.id) + '\')">Upload Bukti</button>';
 
     const linkHtml = m.link ? '<a class="btn-link" href="' + esc(m.link) + '" target="_blank" rel="noopener">Buka Link ↗</a>' : '';
 
-    return '<article class="card task-card" style="border-left:4px solid ' + statusColor + '; padding-left:20px;">' +
-      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">' +
-        '<span style="background:' + statusBg + '; color:' + statusColor + '; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;">' + statusText + '</span>' +
-        '<span style="font-size:11px; color:#778078; font-weight:700;">' + m.used + '/' + m.limit + ' peserta</span>' +
-      '</div>' +
-      '<h3 style="margin:0 0 6px; font-size:18px; line-height:1.3;">' + esc(m.title) + '</h3>' +
-      '<p style="margin:0 0 12px; color:#778078; font-size:13px; line-height:1.5;">' + esc(m.desc) + '</p>' +
-      '<div style="margin-bottom:12px;">' + linkHtml + '</div>' +
-      '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed #e5e9e3; gap:8px;">' +
-        '<div style="display:flex; align-items:baseline; gap:4px;">' +
-          '<span style="font-size:22px; font-weight:900; color:#286b4b;">+' + Number(m.points).toLocaleString('id-ID') + '</span>' +
-          '<span style="font-size:12px; color:#778078; font-weight:600;">poin</span>' +
+    return '<article class="card mission-card" style="animation-delay:' + (i*0.05) + 's;">' +
+      '<div class="mission-icon" style="background:' + statusColor + ';">' + icon + '</div>' +
+      '<div class="mission-body">' +
+        '<div class="mission-head">' +
+          '<h3 class="mission-title">' + esc(m.title) + '</h3>' +
+          '<span class="mission-badge" style="background:' + statusBg + ';color:' + statusColor + ';">' + statusText + '</span>' +
         '</div>' +
-        actionBtn +
+        '<p class="mission-desc">' + esc(m.desc) + '</p>' +
+        '<div class="mission-foot">' +
+          '<div>' +
+            '<span class="mission-points">+' + Number(m.points).toLocaleString('id-ID') + '<small>poin</small></span>' +
+            '<div class="mission-slots">' + m.used + '/' + m.limit + ' peserta</div>' +
+          '</div>' +
+          '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
+            linkHtml + actionBtn +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</article>';
   }).join('');
 }
 
 // ==========================================
-// FUNGSI POP-UP: PAKE onclick BIASA, function BIASA
+// POP-UP: GLOBAL FUNCTION, PASTI KEPANGGIL
 // ==========================================
-function openSubmitMission(missionId) {
+window.openSubmitMission = function(missionId) {
   const m = db.missions.find(x => x.id === missionId);
   const u = me();
-
   if (!m || !u) { toast('Misi atau akun tidak ditemukan.'); return; }
   if (u.done.includes(m.id)) { return toast('Misi sudah disetujui.'); }
   if (db.submissions.some(s => s.user === u.username && s.missionId === m.id && s.status === 'Pending')) { return toast('Masih menunggu konfirmasi.'); }
@@ -743,8 +706,7 @@ function openSubmitMission(missionId) {
 
   fileInput.addEventListener('change', function() {
     const file = this.files[0];
-    imageData = '';
-    submitBtn.disabled = true;
+    imageData = ''; submitBtn.disabled = true;
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast('File harus berupa gambar.'); this.value = ''; return; }
     if (file.size > 5 * 1024 * 1024) { toast('Ukuran gambar maksimal 5MB.'); this.value = ''; return; }
@@ -762,26 +724,11 @@ function openSubmitMission(missionId) {
 
   submitBtn.addEventListener('click', function() {
     if (!imageData) { return toast('Pilih gambar terlebih dahulu.'); }
-    db.submissions.unshift({
-      id: genId('s'),
-      user: u.username,
-      missionId: m.id,
-      missionTitle: m.title,
-      points: Number(m.points),
-      image: imageData,
-      status: 'Pending',
-      date: new Date().toLocaleString('id-ID')
-    });
-    save();
-    modal.remove();
-    refresh();
-    toast('Bukti berhasil dikirim!');
+    db.submissions.unshift({ id: genId('s'), user: u.username, missionId: m.id, missionTitle: m.title, points: Number(m.points), image: imageData, status: 'Pending', date: new Date().toLocaleString('id-ID') });
+    save(); modal.remove(); refresh(); toast('Bukti berhasil dikirim!');
   });
-}
+};
 
-// ==========================================
-// FUNGSI REFERRAL
-// ==========================================
 function copyReferral(){
   const u = me(); if(!u) return;
   const code = u.referralCode;
@@ -795,29 +742,22 @@ function applyReferralFromDash(){
   const u = me(); if(!u) return;
   if(u.role === 'owner') return toast('Owner tidak bisa pakai kode referral.');
   if(u.referredBy) return toast('Kamu sudah pernah pakai kode referral.');
-  
   const input = document.getElementById('dashUseReferralCode');
   const code = (input.value||'').trim().toUpperCase();
   if(!code) return toast('Masukkan kode referral.');
-  
   const referrer = db.users.find(x => x.referralCode === code);
   if(!referrer) return toast('Kode referral tidak valid.');
   if(referrer.username === u.username) return toast('Tidak bisa pakai kode sendiri.');
   if(referrer.role === 'owner') return toast('Kode owner tidak bisa dipakai.');
-  
   u.points = (Number(u.points)||0) + 300;
   u.referredBy = referrer.username;
   referrer.points = (Number(referrer.points)||0) + 300;
-  
   save();
   input.value = '';
   const status = document.getElementById('dashReferralStatus');
-  status.style.display = 'block';
-  status.className = 'notice';
+  status.style.display = 'block'; status.className = 'notice';
   status.textContent = '✅ Berhasil! Kamu dapat +300 poin. ' + referrer.username + ' juga dapat +300 poin.';
-  
-  refresh();
-  toast('+300 poin untuk kamu & ' + referrer.username);
+  refresh(); toast('+300 poin untuk kamu & ' + referrer.username);
 }
 
 function renderPackages(){
@@ -834,7 +774,6 @@ function submitRedeem(){
   if(!username) return toast('Isi username Roblox.');
   if(username.length>20||!/^[a-zA-Z0-9_]+$/.test(username)) return toast('Username tidak valid.');
   if(u.points<cost) return toast('Poin belum cukup.');
-
   u.points-=cost;
   db.redeems.unshift({ id: genId('r'), user: current, roblox: username, cost, robux: amount, status: 'Pending', date: new Date().toLocaleDateString('id-ID') });
   save(); refresh(); document.getElementById('robloxUsername').value=''; toast('Permintaan redeem terkirim.');
@@ -842,9 +781,7 @@ function submitRedeem(){
 
 function renderHistory(id){
   const rows=db.redeems.filter(r=>r.user===current); const el=document.getElementById(id); if(!el) return;
-  el.innerHTML = rows.length
-    ? '<table><thead><tr><th>Tanggal</th><th>Username Roblox</th><th>Reward</th><th>Status</th></tr></thead><tbody>' + rows.map(r=>'<tr><td>' + esc(r.date) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' Robux</td><td class="status ' + (r.status==='Selesai'?'done':'') + '">' + esc(r.status) + '</td></tr>').join('') + '</tbody></table>'
-    : '<div class="empty">Belum ada riwayat redeem.</div>';
+  el.innerHTML = rows.length ? '<table><thead><tr><th>Tanggal</th><th>Username Roblox</th><th>Reward</th><th>Status</th></tr></thead><tbody>' + rows.map(r=>'<tr><td>' + esc(r.date) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' Robux</td><td class="status ' + (r.status==='Selesai'?'done':'') + '">' + esc(r.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">Belum ada riwayat redeem.</div>';
 }
 
 function changePassword(){
@@ -863,17 +800,13 @@ function createMission(){
   const points = parseInt(document.getElementById('missionPoints').value,10);
   const limit  = parseInt(document.getElementById('missionLimit').value,10);
   const note=document.getElementById('missionFormNote');
-
   const showErr=(msg)=>{ note.hidden=false; note.className='notice warn'; note.textContent='⚠ '+msg; toast(msg); };
-
   if(!title) return showErr('Nama misi wajib diisi.');
   if(!desc) return showErr('Instruksi wajib diisi.');
   if(!Number.isFinite(points)||points<1) return showErr('Poin minimal 1.');
   if(!Number.isFinite(limit)||limit<1) return showErr('Batas peserta minimal 1.');
   if(link && !/^https?:\/\//i.test(link)) return showErr('Link harus http/https.');
-
   db.missions.unshift({ id: genId('m'), title, desc, link, points, limit, used: 0 }); save();
-
   note.hidden=true; ['missionTitle','missionDesc','missionLink'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('missionPoints').value='100'; document.getElementById('missionLimit').value='10';
   refresh(); toast('Misi terbit.');
@@ -881,16 +814,8 @@ function createMission(){
 
 function renderOwnerMissions(){
   const el=document.getElementById('ownerMissionTable'); if(!el) return;
-  el.innerHTML = db.missions.length
-    ? '<table><thead><tr><th>Nama misi</th><th>Link</th><th>Poin</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
-      db.missions.map(m=>'<tr>' +
-        '<td>' + esc(m.title) + '</td>' +
-        '<td>' + (m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener" class="btn-link">Buka ↗</a>' : '<span class="muted">—</span>') + '</td>' +
-        '<td>' + m.points + '</td><td>' + m.used + '/' + m.limit + '</td>' +
-        '<td class="status ' + (m.used>=m.limit?'':'done') + '">' + (m.used>=m.limit?'Kuota habis':'Aktif') + '</td>' +
-        '<td><button class="btn btn-danger btn-small" onclick="deleteMission(\'' + m.id + '\')">Hapus</button></td>' +
-      '</tr>').join('') + '</tbody></table>'
-    : '<div class="empty">Belum ada misi.</div>';
+  el.innerHTML = db.missions.length ? '<table><thead><tr><th>Nama misi</th><th>Link</th><th>Poin</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+    db.missions.map(m=>'<tr><td>' + esc(m.title) + '</td><td>' + (m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener" class="btn-link">Buka ↗</a>' : '<span class="muted">—</span>') + '</td><td>' + m.points + '</td><td>' + m.used + '/' + m.limit + '</td><td class="status ' + (m.used>=m.limit?'':'done') + '">' + (m.used>=m.limit?'Kuota habis':'Aktif') + '</td><td><button class="btn btn-danger btn-small" onclick="deleteMission(\'' + m.id + '\')">Hapus</button></td></tr>').join('') + '</tbody></table>' : '<div class="empty">Belum ada misi.</div>';
 }
 
 function deleteMission(id){
@@ -903,28 +828,16 @@ function renderSubmissions(){
   const el=document.getElementById('submissionTable'); if(!el) return;
   const rows = db.submissions;
   if(!rows.length){ el.innerHTML='<div class="empty">Belum ada bukti.</div>'; return; }
-
   el.innerHTML = '<table><thead><tr><th>Pengguna</th><th>Misi</th><th>Poin</th><th>Gambar</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
     rows.map(s=>{
       const statusClass = s.status==='Disetujui'?'ok':s.status==='Ditolak'?'bad':'warn';
       let actions = '';
       if(s.status==='Pending'){
-        actions = '<div class="table-actions">' +
-          '<button class="btn btn-small" onclick="approveSubmission(\'' + s.id + '\')">Setujui</button>' +
-          '<button class="btn btn-danger btn-small" onclick="rejectSubmission(\'' + s.id + '\')">Tolak</button>' +
-        '</div>';
+        actions = '<div class="table-actions"><button class="btn btn-small" onclick="approveSubmission(\'' + s.id + '\')">Setujui</button><button class="btn btn-danger btn-small" onclick="rejectSubmission(\'' + s.id + '\')">Tolak</button></div>';
       } else {
-        actions = '<div class="table-actions">' +
-          '<button class="btn btn-danger btn-small" onclick="deleteSubmission(\'' + s.id + '\')">Hapus</button>' +
-        '</div>';
+        actions = '<div class="table-actions"><button class="btn btn-danger btn-small" onclick="deleteSubmission(\'' + s.id + '\')">Hapus</button></div>';
       }
-      return '<tr>' +
-        '<td><strong>' + esc(s.user) + '</strong></td><td>' + esc(s.missionTitle) + '</td><td>' + s.points + '</td>' +
-        '<td><img class="thumb" src="' + s.image + '" alt="bukti" onclick="showImg(\'' + s.id + '\')"></td>' +
-        '<td>' + esc(s.date) + '</td>' +
-        '<td><span class="pill ' + statusClass + '">' + esc(s.status) + '</span></td>' +
-        '<td>' + actions + '</td>' +
-      '</tr>';
+      return '<tr><td><strong>' + esc(s.user) + '</strong></td><td>' + esc(s.missionTitle) + '</td><td>' + s.points + '</td><td><img class="thumb" src="' + s.image + '" alt="bukti" onclick="showImg(\'' + s.id + '\')"></td><td>' + esc(s.date) + '</td><td><span class="pill ' + statusClass + '">' + esc(s.status) + '</span></td><td>' + actions + '</td></tr>';
     }).join('') + '</tbody></table>';
 }
 
@@ -943,7 +856,6 @@ function approveSubmission(id){
   if(u.done.includes(s.missionId)) return toast('Sudah pernah disetujui.');
   u.points = (Number(u.points)||0) + Number(s.points); u.done.push(s.missionId);
   const m = db.missions.find(x=>x.id===s.missionId); if(m) m.used = (Number(m.used)||0) + 1;
-
   db.submissions.forEach(x=>{ if(x.id!==id && x.user===s.user && x.missionId===s.missionId && x.status==='Pending') x.status='Ditolak'; });
   s.status='Disetujui'; save(); refresh(); toast('Disetujui. +' + s.points + ' poin.');
 }
@@ -964,12 +876,7 @@ function renderUsers(){
   const el=document.getElementById('userTable'); const totalEl=document.getElementById('userTotal'); if(!el) return;
   if(totalEl) totalEl.textContent=db.users.length+' akun';
   el.innerHTML='<table><thead><tr><th>Username</th><th>Role</th><th>Poin</th><th>Misi OK</th><th>Referral</th><th>Aksi</th></tr></thead><tbody>'+
-    db.users.map(u=>'<tr>' +
-      '<td><strong>' + esc(u.username) + '</strong></td><td>' + (u.role==='owner'?'Owner':'User') + '</td>' +
-      '<td>' + (Number(u.points)||0).toLocaleString('id-ID') + '</td><td>' + u.done.length + '</td>' +
-      '<td><code style="background:#f0f3ef;padding:2px 6px;border-radius:4px;">' + esc(u.referralCode||'-') + '</code>' + (u.referredBy ? ' <small style="color:#778078;">(dari ' + esc(u.referredBy) + ')</small>' : '') + '</td>' +
-      '<td>' + (u.role==='owner'?'<span class="muted">Protected</span>':'<button class="btn btn-danger btn-small" onclick="deleteUser(\'' + esc(u.username) + '\')">Hapus</button>') + '</td>' +
-    '</tr>').join('')+'</tbody></table>';
+    db.users.map(u=>'<tr><td><strong>' + esc(u.username) + '</strong></td><td>' + (u.role==='owner'?'Owner':'User') + '</td><td>' + (Number(u.points)||0).toLocaleString('id-ID') + '</td><td>' + u.done.length + '</td><td><code style="background:#f0f3ef;padding:2px 6px;border-radius:4px;">' + esc(u.referralCode||'-') + '</code>' + (u.referredBy ? ' <small style="color:#778078;">(dari ' + esc(u.referredBy) + ')</small>' : '') + '</td><td>' + (u.role==='owner'?'<span class="muted">Protected</span>':'<button class="btn btn-danger btn-small" onclick="deleteUser(\'' + esc(u.username) + '\')">Hapus</button>') + '</td></tr>').join('')+'</tbody></table>';
 }
 
 function deleteUser(name){
@@ -982,13 +889,8 @@ function deleteUser(name){
 
 function renderOwnerRedeems(){
   const el=document.getElementById('ownerRedeemTable'); if(!el) return;
-  el.innerHTML = db.redeems.length
-    ? '<table><thead><tr><th>Pemilik</th><th>Username Roblox</th><th>Reward</th><th>Poin</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>' +
-      db.redeems.map(r=>'<tr>' +
-        '<td>' + esc(r.user) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' R$</td><td>' + r.cost.toLocaleString('id-ID') + '</td><td>' + esc(r.date) + '</td>' +
-        '<td><select onchange="updateRedeem(\'' + r.id + '\',this.value)">' + ['Pending','Diproses','Selesai','Ditolak'].map(s=>'<option ' + (r.status===s?'selected':'') + '>' + s + '</option>').join('') + '</select></td>' +
-      '</tr>').join('') + '</tbody></table>'
-    : '<div class="empty">Belum ada redeem.</div>';
+  el.innerHTML = db.redeems.length ? '<table><thead><tr><th>Pemilik</th><th>Username Roblox</th><th>Reward</th><th>Poin</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>' +
+    db.redeems.map(r=>'<tr><td>' + esc(r.user) + '</td><td>' + esc(r.roblox) + '</td><td>' + r.robux + ' R$</td><td>' + r.cost.toLocaleString('id-ID') + '</td><td>' + esc(r.date) + '</td><td><select onchange="updateRedeem(\'' + r.id + '\',this.value)">' + ['Pending','Diproses','Selesai','Ditolak'].map(s=>'<option ' + (r.status===s?'selected':'') + '>' + s + '</option>').join('') + '</select></td></tr>').join('') + '</tbody></table>' : '<div class="empty">Belum ada redeem.</div>';
 }
 
 function updateRedeem(id,status){ const r=db.redeems.find(x=>x.id===id); if(!r) return; r.status=status; save(); refresh(); toast('Status diperbarui.'); }
