@@ -678,200 +678,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </script>
 
 <script>
-// =====================================================================
-// PALING ATAS: FUNGSI GLOBAL AI SEND MESSAGE
-// Didefinisikan di sini supaya tidak mungkin hilang / terpotong
-// =====================================================================
-window.aiPendingImage = '';
-window._aiSending = false;
-
-window.aiSendMessage = function(){
-  try{
-    var input = document.getElementById('aiInput');
-    var msgBox = document.getElementById('aiMessages');
-    if(!input || !msgBox){ alert('UI Chat AI tidak ditemukan.'); return; }
-
-    var text = (input.value || '').trim();
-    var pendingImg = window.aiPendingImage || '';
-    if(!text && !pendingImg) return;
-
-    // Ambil chat aktif
-    var userChats = (window.db && window.db.aiChats && window.db.aiChats[window.current]) ? window.db.aiChats[window.current] : null;
-    if(!userChats){ alert('Data chat tidak ditemukan. Coba reload.'); return; }
-    if(!userChats.chats || !userChats.chats.length){
-      userChats.chats = [{ id: 'c'+Date.now(), title: 'Chat Baru', messages: [], createdAt: Date.now() }];
-    }
-    var chat = userChats.chats[0];
-
-    // Push pesan user
-    chat.messages.push({
-      id: 'am'+Date.now(),
-      from: 'user',
-      text: text,
-      image: pendingImg,
-      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-    });
-
-    input.value = '';
-    window.aiPendingImage = '';
-    var prev = document.getElementById('aiImagePreview');
-    if(prev) prev.innerHTML = '';
-    var fileIn = document.getElementById('aiFile');
-    if(fileIn) fileIn.value = '';
-
-    // Simpan
-    try{ localStorage.setItem('questly_rewards_v3', JSON.stringify(window.db)); }catch(e){}
-
-    // Render ulang
-    if(typeof window.renderAIMessagesAndHistory === 'function'){
-      try{ window.renderAIMessagesAndHistory(); }catch(e){}
-    }
-
-    // Cek API Key
-    var apiKey = (window.db && window.db.aiConfig && window.db.aiConfig.groqKey) ? window.db.aiConfig.groqKey.trim() : '';
-    var model = (window.db && window.db.aiConfig && window.db.aiConfig.model) ? window.db.aiConfig.model : 'openai/gpt-oss-120b';
-
-    if(!apiKey){
-      chat.messages.push({
-        id: 'am'+Date.now(),
-        from: 'bot',
-        text: 'API Key AI belum diatur admin. Buka AI Settings untuk mengatur.',
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      if(typeof window.renderAIMessagesAndHistory === 'function'){
-        try{ window.renderAIMessagesAndHistory(); }catch(e){}
-      }
-      return;
-    }
-
-    // Disable tombol
-    var sendBtn = document.getElementById('aiSend');
-    if(sendBtn) sendBtn.disabled = true;
-    window._aiSending = true;
-
-    // Typing indicator
-    var oldTyping = document.getElementById('aiTypingIndicator');
-    if(oldTyping) oldTyping.remove();
-    var typingEl = document.createElement('div');
-    typingEl.className = 'ai-typing';
-    typingEl.id = 'aiTypingIndicator';
-    typingEl.innerHTML = '<span></span><span></span><span></span>';
-    msgBox.appendChild(typingEl);
-    msgBox.scrollTop = msgBox.scrollHeight;
-
-    // Build history
-    var messages = [{
-      role: 'system',
-      content: 'Kamu adalah AI Assistant Questly, platform rewards Robux. Jawab ramah, jelas, singkat dalam Bahasa Indonesia. Bantu soal misi, upload bukti, redeem, dan pertanyaan umum.'
-    }];
-    chat.messages.slice(-10).forEach(function(m){
-      var role = m.from === 'user' ? 'user' : 'assistant';
-      var content = m.text || '';
-      if(m.image) content = (content ? content + ' ' : '') + '[gambar]';
-      if(content) messages.push({ role: role, content: content });
-    });
-
-    // Kirim ke Groq
-    fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + apiKey
-      },
-      body: JSON.stringify({
-        model: model,
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 800
-      })
-    })
-    .then(function(res){
-      if(!res.ok){
-        return res.text().then(function(t){ throw new Error('HTTP ' + res.status + ': ' + t.slice(0,150)); });
-      }
-      return res.json();
-    })
-    .then(function(data){
-      var reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-        ? data.choices[0].message.content
-        : 'Maaf, tidak ada balasan.';
-      chat.messages.push({
-        id: 'am'+Date.now(),
-        from: 'bot',
-        text: reply,
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      var t = document.getElementById('aiTypingIndicator'); if(t) t.remove();
-      try{ localStorage.setItem('questly_rewards_v3', JSON.stringify(window.db)); }catch(e){}
-      if(typeof window.renderAIMessagesAndHistory === 'function'){
-        try{ window.renderAIMessagesAndHistory(); }catch(e){}
-      }
-      window._aiSending = false;
-      if(sendBtn) sendBtn.disabled = false;
-    })
-    .catch(function(err){
-      console.error('AI error:', err);
-      chat.messages.push({
-        id: 'am'+Date.now(),
-        from: 'bot',
-        text: 'Error: ' + err.message,
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      var t = document.getElementById('aiTypingIndicator'); if(t) t.remove();
-      try{ localStorage.setItem('questly_rewards_v3', JSON.stringify(window.db)); }catch(e){}
-      if(typeof window.renderAIMessagesAndHistory === 'function'){
-        try{ window.renderAIMessagesAndHistory(); }catch(e){}
-      }
-      window._aiSending = false;
-      if(sendBtn) sendBtn.disabled = false;
-    });
-
-  }catch(e){
-    console.error('aiSendMessage fatal:', e);
-    alert('Error kirim pesan: ' + e.message);
-  }
-};
-
-window.aiHandleFile = function(input){
-  var file = input.files && input.files[0];
-  if(!file) return;
-  if(!file.type.startsWith('image/')){ alert('File harus berupa gambar.'); input.value=''; return; }
-  if(file.size > 5*1024*1024){ alert('Ukuran gambar maksimal 5MB.'); input.value=''; return; }
-  var reader = new FileReader();
-  reader.onload = function(e){
-    var img = new Image();
-    img.onload = function(){
-      var scale = Math.min(1, 800/img.width);
-      var w = Math.round(img.width*scale);
-      var h = Math.round(img.height*scale);
-      var canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      window.aiPendingImage = canvas.toDataURL('image/jpeg', 0.7);
-      if(typeof window.renderAIImagePreview === 'function'){
-        try{ window.renderAIImagePreview(); }catch(err){}
-      }
-    };
-    img.onerror = function(){ window.aiPendingImage = e.target.result; };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-  input.value = '';
-};
-
-window.clearAIImagePreview = function(){
-  window.aiPendingImage = '';
-  if(typeof window.renderAIImagePreview === 'function'){
-    try{ window.renderAIImagePreview(); }catch(e){}
-  }
-  var f = document.getElementById('aiFile');
-  if(f) f.value = '';
-};
-// =====================================================================
-
 const DBKEY='questly_rewards_v3';
 const SESSIONKEY='questly_session';
 const AI_URL='https://api.groq.com/openai/v1/chat/completions';
@@ -893,7 +699,6 @@ function defaultDB(){
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
 let db = safeParse(localStorage.getItem(DBKEY)) || defaultDB();
-window.db = db;
 db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
 if(!db.aiChats || typeof db.aiChats !== 'object' || Array.isArray(db.aiChats)) db.aiChats = {};
 if(!db.aiConfig || typeof db.aiConfig !== 'object'){
@@ -1642,6 +1447,7 @@ async function testAIKey(){
 // AI CHAT FULL OVERLAY
 // ==========================================
 let aiChatOpen = false;
+window.aiPendingImage = '';
 let activeChatId = null;
 let historyPanelOpen = false;
 let aiOverlayEl = null;
@@ -1839,6 +1645,188 @@ window.renderAIImagePreview = function(){
     `;
   } else {
     preview.innerHTML = '';
+  }
+};
+
+window.aiHandleFile = function(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ toast('File harus berupa gambar.'); input.value=''; return; }
+  if(file.size > 5 * 1024 * 1024){ toast('Ukuran gambar maksimal 5MB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    try {
+      window.aiPendingImage = await compressImage(e.target.result, 800, 0.7);
+      window.renderAIImagePreview();
+      toast('Gambar siap. Tambahkan teks jika perlu lalu kirim.');
+    } catch(err){ toast('Gagal membaca gambar.'); }
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+};
+
+window.clearAIImagePreview = function(){
+  window.aiPendingImage = '';
+  window.renderAIImagePreview();
+  const f = document.getElementById('aiFile');
+  if(f) f.value = '';
+};
+
+// ==========================================
+// GLOBAL SEND FUNCTION (PASTI JALAN)
+// ==========================================
+window.aiSendMessage = function(){
+  try{
+    const input = document.getElementById('aiInput');
+    const msgBox = document.getElementById('aiMessages');
+    if(!input || !msgBox){ alert('UI Chat tidak ditemukan.'); return; }
+
+    const text = (input.value || '').trim();
+    const img = window.aiPendingImage || '';
+    if(!text && !img){ return; }
+
+    // Ambil chat aktif LANGSUNG dari db (tanpa getActiveChat, tanpa closure)
+    const _cur = window.current || current || localStorage.getItem('questly_session');
+    const _db = window.db || db;
+    if(!_cur || !_db){ alert('Data belum siap. Coba lagi.'); return; }
+
+    if(!_db.aiChats) _db.aiChats = {};
+    if(!_db.aiChats[_cur]) _db.aiChats[_cur] = { chats: [] };
+    const uChats = _db.aiChats[_cur];
+    if(!Array.isArray(uChats.chats)) uChats.chats = [];
+    if(!uChats.chats.length){
+      uChats.chats.push({ id: 'c'+Date.now(), title: 'Chat Baru', messages: [], createdAt: Date.now() });
+    }
+
+    // Cari chat aktif atau pakai yang pertama
+    let chat = null;
+    if(activeChatId){
+      chat = uChats.chats.find(c => c.id === activeChatId);
+    }
+    if(!chat){
+      chat = uChats.chats[0];
+      activeChatId = chat.id;
+    }
+
+    // Auto title
+    if(chat.messages.filter(m => m.from === 'user').length === 0 && text){
+      chat.title = text.slice(0, 32) || 'Chat Baru';
+    }
+
+    // Push pesan user
+    chat.messages.push({
+      id: 'am' + Date.now(),
+      from: 'user',
+      text: text,
+      image: img,
+      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+    });
+
+    // Reset
+    input.value = '';
+    window.aiPendingImage = '';
+    window.renderAIImagePreview();
+    const f = document.getElementById('aiFile'); if(f) f.value = '';
+
+    // Save
+    try { localStorage.setItem('questly_rewards_v3', JSON.stringify(_db)); } catch(e){}
+
+    // Render
+    window.renderAIMessagesAndHistory();
+
+    // Cek API key
+    const apiKey = (_db.aiConfig && _db.aiConfig.groqKey) ? _db.aiConfig.groqKey.trim() : '';
+    const model = (_db.aiConfig && _db.aiConfig.model) ? _db.aiConfig.model : 'openai/gpt-oss-120b';
+
+    if(!apiKey){
+      chat.messages.push({
+        id: 'am' + Date.now(),
+        from: 'bot',
+        text: 'API Key AI belum diatur admin. Buka AI Settings untuk mengatur.',
+        image: '',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+      });
+      try { localStorage.setItem('questly_rewards_v3', JSON.stringify(_db)); } catch(e){}
+      window.renderAIMessagesAndHistory();
+      return;
+    }
+
+    // Disable & typing
+    const sendBtn = document.getElementById('aiSend');
+    if(sendBtn) sendBtn.disabled = true;
+    const oldT = document.getElementById('aiTypingIndicator');
+    if(oldT) oldT.remove();
+    const typing = document.createElement('div');
+    typing.className = 'ai-typing';
+    typing.id = 'aiTypingIndicator';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    msgBox.appendChild(typing);
+    msgBox.scrollTop = msgBox.scrollHeight;
+
+    // Build messages
+    const messages = [{
+      role: 'system',
+      content: 'Kamu adalah AI Assistant Questly, platform rewards Robux. Jawab ramah, jelas, singkat dalam Bahasa Indonesia. Bantu soal misi, upload bukti, redeem, dan pertanyaan umum.'
+    }];
+    chat.messages.slice(-10).forEach(m => {
+      const role = m.from === 'user' ? 'user' : 'assistant';
+      let content = m.text || '';
+      if(m.image) content = (content ? content + ' ' : '') + '[gambar]';
+      if(content) messages.push({ role, content });
+    });
+
+    // Fetch
+    fetch(AI_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 800
+      })
+    })
+    .then(res => {
+      if(!res.ok){ return res.text().then(t => { throw new Error('HTTP ' + res.status + ': ' + t.slice(0,150)); }); }
+      return res.json();
+    })
+    .then(data => {
+      const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+        ? data.choices[0].message.content
+        : 'Maaf, tidak ada balasan.';
+      chat.messages.push({
+        id: 'am' + Date.now(),
+        from: 'bot',
+        text: reply,
+        image: '',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+      });
+      const t = document.getElementById('aiTypingIndicator'); if(t) t.remove();
+      try { localStorage.setItem('questly_rewards_v3', JSON.stringify(_db)); } catch(e){}
+      window.renderAIMessagesAndHistory();
+      if(sendBtn) sendBtn.disabled = false;
+    })
+    .catch(err => {
+      console.error('AI error:', err);
+      chat.messages.push({
+        id: 'am' + Date.now(),
+        from: 'bot',
+        text: 'Error: ' + err.message,
+        image: '',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+      });
+      const t = document.getElementById('aiTypingIndicator'); if(t) t.remove();
+      try { localStorage.setItem('questly_rewards_v3', JSON.stringify(_db)); } catch(e){}
+      window.renderAIMessagesAndHistory();
+      if(sendBtn) sendBtn.disabled = false;
+    });
+
+  } catch(e){
+    console.error('aiSendMessage fatal:', e);
+    alert('Error kirim pesan: ' + e.message);
   }
 };
 
