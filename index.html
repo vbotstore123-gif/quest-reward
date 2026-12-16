@@ -1593,36 +1593,38 @@ function renderAIChatOverlay(){
     <div class="ai-input-row">
       <input type="file" id="aiFile" accept="image/*" hidden>
       <button class="ai-attach-btn" id="aiAttachBtn" onclick="document.getElementById('aiFile').click()" title="Upload gambar">📎</button>
-      <input type="text" id="aiInput" placeholder="Tulis pesan...">
-      <button class="ai-send-btn" id="aiSend">Kirim</button>
+      <input type="text" id="aiInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.aiSendMessage();}">
+      <button class="ai-send-btn" id="aiSend" onclick="window.aiSendMessage()">Kirim</button>
     </div>
   `;
   document.body.appendChild(overlay);
   aiOverlayEl = overlay;
 
   getActiveChat();
+  renderAIMessagesAndHistory();
+  setupAIFileHandler();
+}
 
+function renderAIMessagesAndHistory(){
+  const overlay = document.getElementById('aiOverlay');
+  if(!overlay) return;
   const msgBox = overlay.querySelector('#aiMessages');
-  const input = overlay.querySelector('#aiInput');
-  const sendBtn = overlay.querySelector('#aiSend');
-  const attachBtn = overlay.querySelector('#aiAttachBtn');
-  const fileInput = overlay.querySelector('#aiFile');
-  const preview = overlay.querySelector('#aiImagePreview');
+  const listEl = overlay.querySelector('#aiHistoryList');
+  if(!msgBox || !listEl) return;
 
-  const renderMessages = () => {
-    const active = getActiveChat();
-    if(!active.messages.length){
-      msgBox.innerHTML = `
-        <div class="ai-msg bot">
-          <div class="ai-msg-avatar">${getRobotSVG(30)}</div>
-          <div class="ai-msg-bubble">
-            Halo <strong>${esc(current)}</strong>! Aku asisten AI Questly. Tanya apa saja tentang misi, poin, redeem, atau kendala akun. Kamu juga bisa kirim gambar sebagai bukti atau pertanyaan.
-            <small>Baru saja</small>
-          </div>
+  const active = getActiveChat();
+
+  if(!active.messages.length){
+    msgBox.innerHTML = `
+      <div class="ai-msg bot">
+        <div class="ai-msg-avatar">${getRobotSVG(30)}</div>
+        <div class="ai-msg-bubble">
+          Halo <strong>${esc(current)}</strong>! Aku asisten AI Questly. Tanya apa saja tentang misi, poin, redeem, atau kendala akun. Kamu juga bisa kirim gambar sebagai bukti atau pertanyaan.
+          <small>Baru saja</small>
         </div>
-      `;
-      return;
-    }
+      </div>
+    `;
+  } else {
     msgBox.innerHTML = active.messages.map(m => {
       const isUser = m.from === 'user';
       const avatar = isUser
@@ -1641,162 +1643,27 @@ function renderAIChatOverlay(){
       `;
     }).join('');
     msgBox.scrollTop = msgBox.scrollHeight;
-  };
+  }
 
-  const renderHistoryList = () => {
-    const u2 = ensureAIChats(current);
-    const listEl = overlay.querySelector('#aiHistoryList');
-    if(!listEl) return;
-    if(!u2.chats.length){
-      listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Belum ada riwayat chat.</div>';
-      return;
-    }
+  const u2 = ensureAIChats(current);
+  if(!u2.chats.length){
+    listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Belum ada riwayat chat.</div>';
+  } else {
     listEl.innerHTML = u2.chats.map(c => {
-      const active = c.id === activeChatId ? 'active' : '';
+      const act = c.id === activeChatId ? 'active' : '';
       const title = c.title || 'Chat Baru';
-      return `<div class="ai-history-item ${active}" onclick="selectAIChat('${esc(c.id)}')">
+      return `<div class="ai-history-item ${act}" onclick="selectAIChat('${esc(c.id)}')">
         <span class="title">${esc(title)}</span>
         <button class="del" onclick="event.stopPropagation();deleteAIChat('${esc(c.id)}')" title="Hapus">${getTrashSVG(16)}</button>
       </div>`;
     }).join('');
-  };
+  }
+}
 
-  renderMessages();
-  renderHistoryList();
-
-  const renderImagePreview = () => {
-    if(aiPendingImage){
-      preview.innerHTML = `
-        <div class="ai-image-preview">
-          <img src="${aiPendingImage}">
-          <div class="info">Gambar siap dikirim. Tambahkan teks jika perlu, lalu tekan Kirim.</div>
-          <button onclick="clearAIImagePreview()">Hapus</button>
-        </div>
-      `;
-    } else {
-      preview.innerHTML = '';
-    }
-  };
-
-  renderImagePreview();
-
-  const setTyping = (show) => {
-    const existing = overlay.querySelector('#aiTypingIndicator');
-    if(existing) existing.remove();
-    if(show){
-      const el = document.createElement('div');
-      el.className = 'ai-typing';
-      el.id = 'aiTypingIndicator';
-      el.innerHTML = '<span></span><span></span><span></span>';
-      msgBox.appendChild(el);
-      msgBox.scrollTop = msgBox.scrollHeight;
-    }
-  };
-
-  // ===== KIRIM PESAN =====
-  const sendMessage = async () => {
-    if(aiSending) return;
-    const text = (input.value || '').trim();
-    if(!text && !aiPendingImage) return;
-
-    const apiKey = (db.aiConfig.groqKey || '').trim();
-    const model = db.aiConfig.model || 'openai/gpt-oss-120b';
-
-    const active = getActiveChat();
-
-    if(active.messages.filter(m => m.from === 'user').length === 0 && text){
-      active.title = text.slice(0, 32) || 'Chat Baru';
-    }
-
-    active.messages.push({
-      id: genId('am'),
-      from: 'user',
-      text: text,
-      image: aiPendingImage || '',
-      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-    });
-
-    input.value = '';
-    aiPendingImage = '';
-    renderImagePreview();
-    save();
-    renderMessages();
-    renderHistoryList();
-
-    // Kalau API key kosong, tetap kasih respons bot biar user tahu
-    if(!apiKey){
-      active.messages.push({
-        id: genId('am'),
-        from: 'bot',
-        text: 'API Key AI belum diatur oleh admin. Hubungi admin untuk mengatur API Key di menu AI Settings.',
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      save();
-      renderMessages();
-      toast('API Key AI belum diatur admin.');
-      return;
-    }
-
-    aiSending = true;
-    sendBtn.disabled = true;
-    setTyping(true);
-
-    try {
-      const history = active.messages.slice(-10).map(m => {
-        const role = m.from === 'user' ? 'user' : 'assistant';
-        let content = m.text || '';
-        if(m.image){
-          const note = m.from === 'user' ? '[Pengguna mengirim sebuah gambar]' : '';
-          content = content ? (content + '\n' + note) : note;
-        }
-        return { role, content: content || '(kosong)' };
-      });
-
-      const systemPrompt = {
-        role: 'system',
-        content: `Kamu adalah AI Assistant Questly, platform rewards Robux. Tugasmu membantu pengguna dengan ramah, jelas, dan singkat dalam Bahasa Indonesia.
-Kamu bisa menjelaskan: cara menyelesaikan misi, cara upload bukti, cara redeem Robux, estimasi proses 1-7 hari, dan pertanyaan umum lain tentang platform.
-Jika pengguna mengirim gambar, mereka akan memberi tahu konteksnya dalam teks. Jawab dengan relevan berdasarkan teks yang diberikan.
-Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia. Jika tidak tahu, katakan terus terang dan sarankan hubungi admin.`
-      };
-
-      const reply = await callAI(apiKey, model, [systemPrompt, ...history]);
-
-      active.messages.push({
-        id: genId('am'),
-        from: 'bot',
-        text: reply,
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      save();
-      renderMessages();
-    } catch (err) {
-      console.error(err);
-      active.messages.push({
-        id: genId('am'),
-        from: 'bot',
-        text: 'Maaf, koneksi ke AI sedang bermasalah: ' + err.message,
-        image: '',
-        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
-      });
-      save();
-      renderMessages();
-    } finally {
-      aiSending = false;
-      sendBtn.disabled = false;
-      setTyping(false);
-    }
-  };
-
-  // Pasang handler dengan addEventListener agar tidak hilang
-  sendBtn.addEventListener('click', sendMessage);
-  input.addEventListener('keydown', (e) => {
-    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
-  });
-
-  fileInput.addEventListener('change', async function() {
+function setupAIFileHandler(){
+  const fileInput = document.getElementById('aiFile');
+  if(!fileInput) return;
+  fileInput.onchange = async function() {
     const file = this.files[0];
     if(!file) return;
     if(!file.type.startsWith('image/')){ toast('File harus berupa gambar.'); this.value=''; return; }
@@ -1805,21 +1672,149 @@ Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia
     reader.onload = async function(e){
       try {
         aiPendingImage = await compressImage(e.target.result, 800, 0.7);
-        renderImagePreview();
+        renderAIImagePreview();
         toast('Gambar siap. Tambahkan teks jika perlu lalu kirim.');
       } catch(err){ toast('Gagal membaca gambar.'); }
     };
     reader.readAsDataURL(file);
     this.value = '';
-  });
+  };
+}
+
+function renderAIImagePreview(){
+  const preview = document.getElementById('aiImagePreview');
+  if(!preview) return;
+  if(aiPendingImage){
+    preview.innerHTML = `
+      <div class="ai-image-preview">
+        <img src="${aiPendingImage}">
+        <div class="info">Gambar siap dikirim. Tambahkan teks jika perlu, lalu tekan Kirim.</div>
+        <button onclick="clearAIImagePreview()">Hapus</button>
+      </div>
+    `;
+  } else {
+    preview.innerHTML = '';
+  }
 }
 
 window.clearAIImagePreview = function(){
   aiPendingImage = '';
-  const p = document.getElementById('aiImagePreview');
-  if(p) p.innerHTML = '';
+  renderAIImagePreview();
   const f = document.getElementById('aiFile');
   if(f) f.value = '';
+};
+
+// ===== GLOBAL SEND FUNCTION (dipanggil onclick tombol Kirim) =====
+window.aiSendMessage = async function(){
+  if(aiSending) return;
+  const input = document.getElementById('aiInput');
+  const msgBox = document.getElementById('aiMessages');
+  if(!input || !msgBox) return;
+
+  const text = (input.value || '').trim();
+  if(!text && !aiPendingImage) return;
+
+  const apiKey = (db.aiConfig.groqKey || '').trim();
+  const model = db.aiConfig.model || 'openai/gpt-oss-120b';
+  const active = getActiveChat();
+
+  if(active.messages.filter(m => m.from === 'user').length === 0 && text){
+    active.title = text.slice(0, 32) || 'Chat Baru';
+  }
+
+  active.messages.push({
+    id: genId('am'),
+    from: 'user',
+    text: text,
+    image: aiPendingImage || '',
+    time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+  });
+
+  input.value = '';
+  aiPendingImage = '';
+  renderAIImagePreview();
+  save();
+  renderAIMessagesAndHistory();
+
+  if(!apiKey){
+    active.messages.push({
+      id: genId('am'),
+      from: 'bot',
+      text: 'API Key AI belum diatur oleh admin. Hubungi admin untuk mengatur API Key di menu AI Settings.',
+      image: '',
+      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+    });
+    save();
+    renderAIMessagesAndHistory();
+    toast('API Key AI belum diatur admin.');
+    return;
+  }
+
+  aiSending = true;
+  const sendBtn = document.getElementById('aiSend');
+  if(sendBtn) sendBtn.disabled = true;
+
+  // Typing indicator
+  const typingId = 'aiTypingIndicator';
+  const existingTyping = document.getElementById(typingId);
+  if(existingTyping) existingTyping.remove();
+  const typingEl = document.createElement('div');
+  typingEl.className = 'ai-typing';
+  typingEl.id = typingId;
+  typingEl.innerHTML = '<span></span><span></span><span></span>';
+  msgBox.appendChild(typingEl);
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  try {
+    const history = active.messages.slice(-10).map(m => {
+      const role = m.from === 'user' ? 'user' : 'assistant';
+      let content = m.text || '';
+      if(m.image){
+        const note = m.from === 'user' ? '[Pengguna mengirim sebuah gambar]' : '';
+        content = content ? (content + '\n' + note) : note;
+      }
+      return { role, content: content || '(kosong)' };
+    });
+
+    const systemPrompt = {
+      role: 'system',
+      content: `Kamu adalah AI Assistant Questly, platform rewards Robux. Tugasmu membantu pengguna dengan ramah, jelas, dan singkat dalam Bahasa Indonesia.
+Kamu bisa menjelaskan: cara menyelesaikan misi, cara upload bukti, cara redeem Robux, estimasi proses 1-7 hari, dan pertanyaan umum lain tentang platform.
+Jika pengguna mengirim gambar, mereka akan memberi tahu konteksnya dalam teks. Jawab dengan relevan berdasarkan teks yang diberikan.
+Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia. Jika tidak tahu, katakan terus terang dan sarankan hubungi admin.`
+    };
+
+    const reply = await callAI(apiKey, model, [systemPrompt, ...history]);
+
+    active.messages.push({
+      id: genId('am'),
+      from: 'bot',
+      text: reply,
+      image: '',
+      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+    });
+    save();
+    const t = document.getElementById(typingId);
+    if(t) t.remove();
+    renderAIMessagesAndHistory();
+  } catch (err) {
+    console.error(err);
+    active.messages.push({
+      id: genId('am'),
+      from: 'bot',
+      text: 'Maaf, koneksi ke AI sedang bermasalah: ' + err.message,
+      image: '',
+      time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+    });
+    save();
+    const t = document.getElementById(typingId);
+    if(t) t.remove();
+    renderAIMessagesAndHistory();
+  } finally {
+    aiSending = false;
+    const sendBtn2 = document.getElementById('aiSend');
+    if(sendBtn2) sendBtn2.disabled = false;
+  }
 };
 
 window.toggleHistoryPanel = function(open){
@@ -1831,14 +1826,17 @@ window.toggleHistoryPanel = function(open){
 
 window.newAIChat = function(){
   createNewChat(current);
-  if(aiChatOpen) renderAIChatOverlay();
+  activeChatId = null;
+  getActiveChat();
+  renderAIMessagesAndHistory();
+  toggleHistoryPanel(false);
   toast('Chat baru dibuat.');
 };
 
 window.selectAIChat = function(chatId){
   activeChatId = chatId;
   toggleHistoryPanel(false);
-  if(aiChatOpen) renderAIChatOverlay();
+  renderAIMessagesAndHistory();
 };
 
 window.deleteAIChat = function(chatId){
@@ -1849,7 +1847,7 @@ window.deleteAIChat = function(chatId){
     activeChatId = u.chats.length ? u.chats[0].id : null;
   }
   save();
-  // Update list history langsung tanpa re-render seluruh overlay
+  // Update DOM history list & messages langsung
   const listEl = document.getElementById('aiHistoryList');
   if(listEl){
     const u2 = ensureAIChats(current);
@@ -1857,9 +1855,9 @@ window.deleteAIChat = function(chatId){
       listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Belum ada riwayat chat.</div>';
     } else {
       listEl.innerHTML = u2.chats.map(c => {
-        const active = c.id === activeChatId ? 'active' : '';
+        const act = c.id === activeChatId ? 'active' : '';
         const title = c.title || 'Chat Baru';
-        return `<div class="ai-history-item ${active}" onclick="selectAIChat('${esc(c.id)}')">
+        return `<div class="ai-history-item ${act}" onclick="selectAIChat('${esc(c.id)}')">
           <span class="title">${esc(title)}</span>
           <button class="del" onclick="event.stopPropagation();deleteAIChat('${esc(c.id)}')" title="Hapus">${getTrashSVG(16)}</button>
         </div>`;
