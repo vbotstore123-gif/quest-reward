@@ -180,11 +180,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
 /* ===== AI CHAT FULL OVERLAY ===== */
 .ai-overlay{
-  position:fixed;
-  top:0;left:0;right:0;bottom:0;
+  position:fixed;top:0;left:0;right:0;bottom:0;
   width:100%;height:100dvh;
   background:var(--paper);
-  z-index:100;
+  z-index:2147483000;
   display:flex;flex-direction:column;
   overflow:hidden;
 }
@@ -213,8 +212,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   background:var(--paper2);border:1px solid var(--line);
   color:var(--gold);border-radius:10px;
   width:36px;height:36px;display:grid;place-items:center;
-  font-size:16px;cursor:pointer;transition:.2s;
-  flex-shrink:0;
+  font-size:16px;cursor:pointer;transition:.2s;flex-shrink:0;
 }
 .ai-icon-btn:hover{background:var(--gold-bg);border-color:var(--gold3)}
 .ai-icon-btn svg{width:18px;height:18px;display:block;}
@@ -317,13 +315,11 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   outline:none;font-size:13px;min-width:0;
 }
 .ai-input-row input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow);}
-.ai-input-row input[type=text]:disabled{opacity:.5;cursor:not-allowed;}
 .ai-attach-btn{background:var(--paper2);border:1px solid var(--line);color:var(--gold);border-radius:10px;width:42px;height:42px;display:grid;place-items:center;font-size:18px;cursor:pointer;transition:.2s;flex-shrink:0;}
-.ai-attach-btn:hover:not(:disabled){background:var(--gold-bg);border-color:var(--gold3)}
-.ai-attach-btn:disabled{opacity:.4;cursor:not-allowed;}
+.ai-attach-btn:hover{background:var(--gold-bg);border-color:var(--gold3)}
 .ai-send-btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1400;border:0;border-radius:10px;height:42px;padding:0 18px;font-weight:800;font-size:13px;transition:.2s;flex-shrink:0;}
-.ai-send-btn:hover:not(:disabled){background:linear-gradient(135deg,var(--gold2),var(--gold3));transform:translateY(-1px);}
-.ai-send-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+.ai-send-btn:hover{background:linear-gradient(135deg,var(--gold2),var(--gold3));transform:translateY(-1px)}
+.ai-send-btn:active{transform:translateY(0) scale(.97)}
 
 .ai-float-btn{position:fixed;bottom:90px;right:20px;z-index:50;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1400;border:0;font-size:24px;box-shadow:0 8px 30px rgba(255,215,0,.4),0 0 20px var(--gold-glow);display:grid;place-items:center;cursor:pointer;transition:.25s;animation:robuxFloat 3s ease-in-out infinite;}
 .ai-float-btn:hover{transform:scale(1.1)}
@@ -650,7 +646,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
               <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
               <option value="meta-llama/llama-4-scout-17b-16e-instruct">meta-llama/llama-4-scout-17b-16e-instruct</option>
             </select>
-            <small style="color:var(--muted);font-size:11px;margin-top:4px;display:block;">Chat AI akan memakai model yang dipilih di sini saja (tidak fallback ke model lain).</small>
+            <small style="color:var(--muted);font-size:11px;margin-top:4px;display:block;">Chat AI akan memakai model yang dipilih di sini saja.</small>
           </div>
           <div class="form-actions" style="margin-top:14px">
             <button class="btn" onclick="saveAISettings()">Simpan Pengaturan AI</button>
@@ -960,7 +956,6 @@ function renderPage(page){
   if(page==='submissions') renderSubmissions();
   if(page==='requests') renderOwnerRedeems();
   if(page==='aisettings') renderAISettings();
-  if(page==='aichat') renderAIChatOverlay();
 }
 
 function renderMissionCards(target,limited){
@@ -1296,7 +1291,7 @@ function renderOwnerRedeems(){
 function updateRedeem(id,status){ const r=db.redeems.find(x=>x.id===id); if(!r) return; r.status=status; save(); refresh(); toast('Status diperbarui.'); }
 
 // ==========================================
-// SVG ICONS (handmade style)
+// SVG ICONS
 // ==========================================
 function getRobotSVG(size){
   return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" style="display:block">
@@ -1555,7 +1550,6 @@ function closeAIChat(){
 
 function renderAIChatOverlay(){
   const u = me(); if(!u) return;
-  const hasKey = !!(db.aiConfig.groqKey && db.aiConfig.groqKey.trim());
 
   if(aiOverlayEl){
     aiOverlayEl.remove();
@@ -1595,9 +1589,6 @@ function renderAIChatOverlay(){
     </div>
 
     <div class="ai-messages" id="aiMessages"></div>
-    <div id="aiNoKeyBanner" class="ai-no-key-banner" hidden>
-      API Key AI belum diatur. Admin belum memasukkan API Key AI, sehingga chat belum bisa digunakan.
-    </div>
     <div id="aiImagePreview"></div>
     <div class="ai-input-row">
       <input type="file" id="aiFile" accept="image/*" hidden>
@@ -1609,28 +1600,14 @@ function renderAIChatOverlay(){
   document.body.appendChild(overlay);
   aiOverlayEl = overlay;
 
-  const chat = getActiveChat();
+  getActiveChat();
+
   const msgBox = overlay.querySelector('#aiMessages');
   const input = overlay.querySelector('#aiInput');
   const sendBtn = overlay.querySelector('#aiSend');
   const attachBtn = overlay.querySelector('#aiAttachBtn');
   const fileInput = overlay.querySelector('#aiFile');
   const preview = overlay.querySelector('#aiImagePreview');
-  const noKeyBanner = overlay.querySelector('#aiNoKeyBanner');
-
-  if(!hasKey){
-    noKeyBanner.hidden = false;
-    input.disabled = true;
-    input.placeholder = 'API Key AI belum diatur';
-    sendBtn.disabled = true;
-    attachBtn.disabled = true;
-  } else {
-    noKeyBanner.hidden = true;
-    input.disabled = false;
-    input.placeholder = 'Tulis pesan...';
-    sendBtn.disabled = false;
-    attachBtn.disabled = false;
-  }
 
   const renderMessages = () => {
     const active = getActiveChat();
@@ -1688,7 +1665,7 @@ function renderAIChatOverlay(){
   renderHistoryList();
 
   const renderImagePreview = () => {
-    if(aiPendingImage && hasKey){
+    if(aiPendingImage){
       preview.innerHTML = `
         <div class="ai-image-preview">
           <img src="${aiPendingImage}">
@@ -1716,21 +1693,14 @@ function renderAIChatOverlay(){
     }
   };
 
+  // ===== KIRIM PESAN =====
   const sendMessage = async () => {
-    if(!hasKey){
-      toast('API Key AI belum diatur admin.');
-      return;
-    }
     if(aiSending) return;
     const text = (input.value || '').trim();
     if(!text && !aiPendingImage) return;
 
     const apiKey = (db.aiConfig.groqKey || '').trim();
     const model = db.aiConfig.model || 'openai/gpt-oss-120b';
-    if(!apiKey){
-      toast('API Key AI belum diatur admin.');
-      return;
-    }
 
     const active = getActiveChat();
 
@@ -1752,6 +1722,21 @@ function renderAIChatOverlay(){
     save();
     renderMessages();
     renderHistoryList();
+
+    // Kalau API key kosong, tetap kasih respons bot biar user tahu
+    if(!apiKey){
+      active.messages.push({
+        id: genId('am'),
+        from: 'bot',
+        text: 'API Key AI belum diatur oleh admin. Hubungi admin untuk mengatur API Key di menu AI Settings.',
+        image: '',
+        time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+      });
+      save();
+      renderMessages();
+      toast('API Key AI belum diatur admin.');
+      return;
+    }
 
     aiSending = true;
     sendBtn.disabled = true;
@@ -1800,19 +1785,18 @@ Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia
       renderMessages();
     } finally {
       aiSending = false;
-      sendBtn.disabled = !hasKey;
+      sendBtn.disabled = false;
       setTyping(false);
     }
   };
 
-  sendBtn.onclick = sendMessage;
-  input.onkeydown = (e) => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } };
+  // Pasang handler dengan addEventListener agar tidak hilang
+  sendBtn.addEventListener('click', sendMessage);
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
 
-  fileInput.onchange = async function() {
-    if(!hasKey){
-      toast('API Key AI belum diatur admin.');
-      return;
-    }
+  fileInput.addEventListener('change', async function() {
     const file = this.files[0];
     if(!file) return;
     if(!file.type.startsWith('image/')){ toast('File harus berupa gambar.'); this.value=''; return; }
@@ -1827,7 +1811,7 @@ Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia
     };
     reader.readAsDataURL(file);
     this.value = '';
-  };
+  });
 }
 
 window.clearAIImagePreview = function(){
@@ -1848,7 +1832,6 @@ window.toggleHistoryPanel = function(open){
 window.newAIChat = function(){
   createNewChat(current);
   if(aiChatOpen) renderAIChatOverlay();
-  toggleHistoryPanel(false);
   toast('Chat baru dibuat.');
 };
 
@@ -1866,7 +1849,58 @@ window.deleteAIChat = function(chatId){
     activeChatId = u.chats.length ? u.chats[0].id : null;
   }
   save();
-  if(aiChatOpen) renderAIChatOverlay();
+  // Update list history langsung tanpa re-render seluruh overlay
+  const listEl = document.getElementById('aiHistoryList');
+  if(listEl){
+    const u2 = ensureAIChats(current);
+    if(!u2.chats.length){
+      listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Belum ada riwayat chat.</div>';
+    } else {
+      listEl.innerHTML = u2.chats.map(c => {
+        const active = c.id === activeChatId ? 'active' : '';
+        const title = c.title || 'Chat Baru';
+        return `<div class="ai-history-item ${active}" onclick="selectAIChat('${esc(c.id)}')">
+          <span class="title">${esc(title)}</span>
+          <button class="del" onclick="event.stopPropagation();deleteAIChat('${esc(c.id)}')" title="Hapus">${getTrashSVG(16)}</button>
+        </div>`;
+      }).join('');
+    }
+  }
+  // Update message box
+  const msgBox = document.getElementById('aiMessages');
+  if(msgBox){
+    const active = getActiveChat();
+    if(!active.messages.length){
+      msgBox.innerHTML = `
+        <div class="ai-msg bot">
+          <div class="ai-msg-avatar">${getRobotSVG(30)}</div>
+          <div class="ai-msg-bubble">
+            Halo <strong>${esc(current)}</strong>! Aku asisten AI Questly.
+            <small>Baru saja</small>
+          </div>
+        </div>
+      `;
+    } else {
+      msgBox.innerHTML = active.messages.map(m => {
+        const isUser = m.from === 'user';
+        const avatar = isUser
+          ? `<div class="ai-msg-avatar">${esc(current[0].toUpperCase())}</div>`
+          : `<div class="ai-msg-avatar">${getRobotSVG(30)}</div>`;
+        const imgHtml = m.image ? `<img src="${m.image}" onclick="showChatImage('${esc(m.image)}')">` : '';
+        const textHtml = m.text ? esc(m.text).replace(/\n/g, '<br>') : '';
+        return `
+          <div class="ai-msg ${isUser ? 'user' : 'bot'}">
+            ${avatar}
+            <div class="ai-msg-bubble">
+              ${textHtml}${imgHtml}
+              <small>${esc(m.time)}</small>
+            </div>
+          </div>
+        `;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+  }
   toast('Riwayat dihapus.');
 };
 
