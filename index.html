@@ -1704,7 +1704,7 @@ window.clearAIImagePreview = function(){
   if(f) f.value = '';
 };
 
-// ===== GLOBAL SEND FUNCTION (dipanggil onclick tombol Kirim) =====
+// ===== GLOBAL SEND FUNCTION =====
 window.aiSendMessage = async function(){
   if(aiSending) return;
   const input = document.getElementById('aiInput');
@@ -1754,7 +1754,6 @@ window.aiSendMessage = async function(){
   const sendBtn = document.getElementById('aiSend');
   if(sendBtn) sendBtn.disabled = true;
 
-  // Typing indicator
   const typingId = 'aiTypingIndicator';
   const existingTyping = document.getElementById(typingId);
   if(existingTyping) existingTyping.remove();
@@ -1847,7 +1846,6 @@ window.deleteAIChat = function(chatId){
     activeChatId = u.chats.length ? u.chats[0].id : null;
   }
   save();
-  // Update DOM history list & messages langsung
   const listEl = document.getElementById('aiHistoryList');
   if(listEl){
     const u2 = ensureAIChats(current);
@@ -1864,7 +1862,6 @@ window.deleteAIChat = function(chatId){
       }).join('');
     }
   }
-  // Update message box
   const msgBox = document.getElementById('aiMessages');
   if(msgBox){
     const active = getActiveChat();
