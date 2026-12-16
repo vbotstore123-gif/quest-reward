@@ -187,7 +187,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   display:flex;flex-direction:column;
   overflow:hidden;
 }
-
 .ai-chat-topbar{
   display:flex;align-items:center;gap:8px;
   padding:10px 12px;
@@ -200,8 +199,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   background:var(--paper2);border:1px solid var(--line);
   color:var(--gold);border-radius:10px;
   width:38px;height:38px;display:grid;place-items:center;
-  font-size:18px;font-weight:800;cursor:pointer;transition:.2s;
-  flex-shrink:0;
+  font-size:18px;font-weight:800;cursor:pointer;transition:.2s;flex-shrink:0;
 }
 .ai-back-btn:hover{background:var(--gold-bg);border-color:var(--gold3)}
 .ai-topbar-title{flex:1;min-width:0;display:flex;align-items:center;gap:10px;}
@@ -222,8 +220,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   width:min(300px,82vw);
   background:linear-gradient(180deg,#1a1400 0%,#0f0c00 100%);
   border-right:1px solid var(--line);
-  z-index:30;
-  display:flex;flex-direction:column;
+  z-index:30;display:flex;flex-direction:column;
   transform:translateX(-105%);
   transition:transform .28s cubic-bezier(.4,0,.2,1);
   box-shadow:20px 0 60px rgba(0,0,0,.6);
@@ -236,10 +233,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   display:flex;justify-content:space-between;align-items:center;gap:10px;
 }
 .ai-history-head strong{color:var(--gold);font-size:14px}
-.ai-history-list{
-  flex:1;overflow-y:auto;padding:10px;
-  display:flex;flex-direction:column;gap:6px;
-}
+.ai-history-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;}
 .ai-history-item{
   padding:11px 12px;border-radius:10px;
   background:var(--paper2);border:1px solid var(--line);
@@ -248,26 +242,14 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 }
 .ai-history-item:hover{border-color:var(--gold3);background:var(--gold-bg)}
 .ai-history-item.active{border-color:var(--gold);background:var(--gold-bg)}
-.ai-history-item .title{
-  font-size:12px;font-weight:700;color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  flex:1;min-width:0;
-}
-.ai-history-item .del{
-  background:transparent;border:0;color:var(--red);
-  font-size:14px;cursor:pointer;padding:2px 4px;flex-shrink:0;
-  display:grid;place-items:center;
-}
+.ai-history-item .title{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
+.ai-history-item .del{background:transparent;border:0;color:var(--red);font-size:14px;cursor:pointer;padding:2px 4px;flex-shrink:0;display:grid;place-items:center;}
 .ai-history-item .del svg{width:16px;height:16px;}
 .ai-history-item .del:hover{transform:scale(1.15)}
-.ai-history-foot{
-  padding:12px;
-  border-top:1px solid var(--line);
-}
+.ai-history-foot{padding:12px;border-top:1px solid var(--line);}
 
 .ai-messages{
-  flex:1;padding:16px;
-  overflow-y:auto;
+  flex:1;padding:16px;overflow-y:auto;
   display:flex;flex-direction:column;gap:14px;
   min-height:0;scroll-behavior:smooth;
 }
@@ -294,14 +276,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .ai-image-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);}
 .ai-image-preview .info{flex:1;font-size:11px;color:var(--muted);}
 .ai-image-preview button{background:var(--red-bg);color:var(--red);border:1px solid #5a2a2a;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:750;}
-
-.ai-no-key-banner{
-  margin:0 12px 10px;padding:12px 15px;
-  background:var(--red-bg);border:1px solid #5a2a2a;
-  border-left:4px solid var(--red);
-  border-radius:11px;color:#ff9999;font-size:12px;font-weight:600;
-  line-height:1.5;text-align:center;
-}
 
 .ai-input-row{
   display:flex;gap:8px;padding:10px 12px;
@@ -1474,7 +1448,7 @@ async function testAIKey(){
 // AI CHAT FULL OVERLAY
 // ==========================================
 let aiChatOpen = false;
-let aiPendingImage = '';
+window.aiPendingImage = '';
 let aiSending = false;
 let activeChatId = null;
 let historyPanelOpen = false;
@@ -1531,7 +1505,7 @@ function openAIChat(){
   }
   if(aiChatOpen) return;
   aiChatOpen = true;
-  aiPendingImage = '';
+  window.aiPendingImage = '';
   activeChatId = null;
   renderAIChatOverlay();
   updateAIFloat('aichat');
@@ -1539,7 +1513,7 @@ function openAIChat(){
 
 function closeAIChat(){
   aiChatOpen = false;
-  aiPendingImage = '';
+  window.aiPendingImage = '';
   historyPanelOpen = false;
   if(aiOverlayEl){
     aiOverlayEl.remove();
@@ -1591,7 +1565,7 @@ function renderAIChatOverlay(){
     <div class="ai-messages" id="aiMessages"></div>
     <div id="aiImagePreview"></div>
     <div class="ai-input-row">
-      <input type="file" id="aiFile" accept="image/*" hidden>
+      <input type="file" id="aiFile" accept="image/*" hidden onchange="window.aiHandleFile(this)">
       <button class="ai-attach-btn" id="aiAttachBtn" onclick="document.getElementById('aiFile').click()" title="Upload gambar">📎</button>
       <input type="text" id="aiInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.aiSendMessage();}">
       <button class="ai-send-btn" id="aiSend" onclick="window.aiSendMessage()">Kirim</button>
@@ -1602,7 +1576,7 @@ function renderAIChatOverlay(){
 
   getActiveChat();
   renderAIMessagesAndHistory();
-  setupAIFileHandler();
+  renderAIImagePreview();
 }
 
 function renderAIMessagesAndHistory(){
@@ -1660,34 +1634,30 @@ function renderAIMessagesAndHistory(){
   }
 }
 
-function setupAIFileHandler(){
-  const fileInput = document.getElementById('aiFile');
-  if(!fileInput) return;
-  fileInput.onchange = async function() {
-    const file = this.files[0];
-    if(!file) return;
-    if(!file.type.startsWith('image/')){ toast('File harus berupa gambar.'); this.value=''; return; }
-    if(file.size > 5 * 1024 * 1024){ toast('Ukuran gambar maksimal 5MB.'); this.value=''; return; }
-    const reader = new FileReader();
-    reader.onload = async function(e){
-      try {
-        aiPendingImage = await compressImage(e.target.result, 800, 0.7);
-        renderAIImagePreview();
-        toast('Gambar siap. Tambahkan teks jika perlu lalu kirim.');
-      } catch(err){ toast('Gagal membaca gambar.'); }
-    };
-    reader.readAsDataURL(file);
-    this.value = '';
+window.aiHandleFile = async function(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ toast('File harus berupa gambar.'); input.value=''; return; }
+  if(file.size > 5 * 1024 * 1024){ toast('Ukuran gambar maksimal 5MB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    try {
+      window.aiPendingImage = await compressImage(e.target.result, 800, 0.7);
+      renderAIImagePreview();
+      toast('Gambar siap. Tambahkan teks jika perlu lalu kirim.');
+    } catch(err){ toast('Gagal membaca gambar.'); }
   };
-}
+  reader.readAsDataURL(file);
+  input.value = '';
+};
 
 function renderAIImagePreview(){
   const preview = document.getElementById('aiImagePreview');
   if(!preview) return;
-  if(aiPendingImage){
+  if(window.aiPendingImage){
     preview.innerHTML = `
       <div class="ai-image-preview">
-        <img src="${aiPendingImage}">
+        <img src="${window.aiPendingImage}">
         <div class="info">Gambar siap dikirim. Tambahkan teks jika perlu, lalu tekan Kirim.</div>
         <button onclick="clearAIImagePreview()">Hapus</button>
       </div>
@@ -1698,7 +1668,7 @@ function renderAIImagePreview(){
 }
 
 window.clearAIImagePreview = function(){
-  aiPendingImage = '';
+  window.aiPendingImage = '';
   renderAIImagePreview();
   const f = document.getElementById('aiFile');
   if(f) f.value = '';
@@ -1712,7 +1682,7 @@ window.aiSendMessage = async function(){
   if(!input || !msgBox) return;
 
   const text = (input.value || '').trim();
-  if(!text && !aiPendingImage) return;
+  if(!text && !window.aiPendingImage) return;
 
   const apiKey = (db.aiConfig.groqKey || '').trim();
   const model = db.aiConfig.model || 'openai/gpt-oss-120b';
@@ -1726,12 +1696,12 @@ window.aiSendMessage = async function(){
     id: genId('am'),
     from: 'user',
     text: text,
-    image: aiPendingImage || '',
+    image: window.aiPendingImage || '',
     time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
   });
 
   input.value = '';
-  aiPendingImage = '';
+  window.aiPendingImage = '';
   renderAIImagePreview();
   save();
   renderAIMessagesAndHistory();
