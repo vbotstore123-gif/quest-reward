@@ -43,7 +43,6 @@ a{color:inherit}
 [hidden]{display:none!important}
 body.menu-open{position:fixed;width:100%;overflow:hidden;}
 
-/* ===== SHELL ===== */
 .shell{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr);width:100%;}
 .sidebar{
   background:linear-gradient(180deg,#1a1400 0%,#0f0c00 100%);
@@ -89,7 +88,6 @@ body.menu-open{position:fixed;width:100%;overflow:hidden;}
 .side-user strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--ink)}
 .side-user small{color:var(--muted);font-size:10px}
 
-/* ===== MAIN ===== */
 .main{min-width:0;width:100%;display:flex;flex-direction:column;}
 .topbar{
   height:70px;background:rgba(15,12,0,.85);backdrop-filter:blur(16px);
@@ -124,7 +122,6 @@ h2{font-size:22px;letter-spacing:-.5px;margin:5px 0 8px}
 h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
 .sub{color:var(--muted);max-width:650px;margin:0;font-size:14px;line-height:1.6}
 
-/* ===== WELCOME ===== */
 .welcome{
   background:linear-gradient(135deg,#2a2200 0%,#1a1400 100%);
   border:1px solid var(--line);border-radius:24px;
@@ -148,7 +145,6 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
 .welcome .sub{color:var(--muted)}
 .welcome-art{position:relative;z-index:1;flex:none;display:grid;place-items:center}
 
-/* ===== STATS ===== */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 28px}
 .stat,.card{
   background:linear-gradient(145deg,var(--paper) 0%,var(--bg2) 100%);
@@ -172,12 +168,10 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
 .stat-note{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4}
 
-/* ===== SECTION ===== */
 .section-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 14px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{padding:20px;overflow:hidden}
 
-/* ===== TASK CARD ===== */
 .task-card{display:flex;flex-direction:column;gap:10px;transition:transform .25s,border-color .25s,box-shadow .25s;min-width:0;position:relative}
 .task-card:hover{transform:translateY(-4px);border-color:var(--gold3);box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 24px var(--gold-glow)}
 .task-card p{color:var(--muted);font-size:13px;margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
@@ -189,7 +183,6 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
 .pill.bad{background:var(--red-bg);color:var(--red)}
 .points{font-weight:900;color:var(--gold)}
 
-/* ===== BUTTONS ===== */
 .btn{
   border:0;border-radius:11px;
   background:linear-gradient(135deg,var(--gold),var(--gold2));
@@ -215,7 +208,6 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
 }
 .btn-link:hover{background:var(--gold-bg);border-color:var(--gold3);transform:translateY(-1px)}
 
-/* ===== FORM ===== */
 .field{display:grid;gap:6px;margin:12px 0}
 .field label{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
 .field input,.field textarea,.field select{
@@ -257,7 +249,6 @@ h3{font-size:16px;letter-spacing:-.2px;margin:0 0 7px;color:var(--ink)}
 .notice.warn{background:#3d2e00;border-color:#5a4400;color:#ffb800}
 .notice.danger{background:var(--red-bg);border-color:#5a2a2a;color:#ff9999;border-left:4px solid var(--red)}
 
-/* ===== TABLE ===== */
 .table-wrap{overflow-x:auto;width:100%;border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:570px}
 th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}
@@ -269,7 +260,6 @@ td select:focus{border-color:var(--gold)}
 .status.done{color:var(--green)}
 .table-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 
-/* ===== PROFILE ===== */
 .profile-layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .profile-summary{display:flex;align-items:center;gap:14px;margin-bottom:17px}
 .profile-avatar{
@@ -283,7 +273,6 @@ td select:focus{border-color:var(--gold)}
 .profile-avatar:hover{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 30px var(--gold-glow)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 
-/* ===== TOAST ===== */
 .toast{
   position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
   opacity:0;pointer-events:none;
@@ -295,7 +284,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ===== AUTH ===== */
 .auth-screen{
   min-height:100vh;display:grid;place-items:center;padding:20px;
   background:radial-gradient(ellipse at 30% 20%,#2a2200 0%,#0f0c00 70%);
@@ -322,7 +310,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s}
 .thumb:hover{transform:scale(1.1);box-shadow:0 0 16px var(--gold-glow)}
 
-/* ===== MODAL ===== */
 .modal-bg{
   position:fixed;inset:0;background:rgba(5,4,0,.88);backdrop-filter:blur(6px);
   z-index:99999;display:grid;place-items:center;padding:20px;
@@ -334,12 +321,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   color:#1a1400;box-shadow:0 6px 20px rgba(0,0,0,.4);
 }
 
-/* ===== MOBILE NAV ===== */
 .mobile-nav{display:none}
 #sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(5,4,0,.7);z-index:12;backdrop-filter:blur(3px);animation:appear .2s ease}
 #sidebarOverlay.show{display:block}
 
-/* ===== ROBUX SVG ANIMATION ===== */
 @keyframes floaty{from{transform:translate(0,0)}to{transform:translate(-12px,16px)}}
 @keyframes robuxSpin{0%,100%{transform:rotate(0deg) scale(1)}25%{transform:rotate(8deg) scale(1.08)}75%{transform:rotate(-8deg) scale(1.08)}}
 @keyframes robuxFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
@@ -350,7 +335,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .robux-hero svg{width:100%;height:100%;filter:drop-shadow(0 8px 20px rgba(255,215,0,.4))}
 .robux-small{width:28px;height:28px;animation:robuxFloat 3.5s ease-in-out infinite,robuxGlow 2.5s ease-in-out infinite}
 
-/* ===== MOBILE ===== */
 @media(max-width:680px){
   .shell{display:block}
   .sidebar{
@@ -407,7 +391,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </head>
 <body>
 
-<!-- ===== AUTH SCREEN ===== -->
 <section id="authScreen" class="auth-screen">
   <div class="auth-card">
     <div class="brand">
@@ -427,7 +410,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   </div>
 </section>
 
-<!-- ===== APP SHELL ===== -->
 <div id="appShell" class="shell" hidden>
   <aside id="sidebar" class="sidebar">
     <div class="brand">
@@ -475,7 +457,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
     </header>
 
     <div class="content">
-      <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
         <div class="welcome">
           <div class="welcome-copy">
@@ -502,14 +483,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
                     <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
                   </linearGradient>
                 </defs>
-                <!-- Hexagon Robux shape -->
                 <polygon points="50,5 90,27 90,73 50,95 10,73 10,27" fill="url(#goldGrad)" stroke="#fff4b0" stroke-width="2"/>
                 <polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
-                <!-- R letter -->
                 <text x="50" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#1a1400" font-family="Arial Black,Arial,sans-serif">R</text>
-                <!-- Shine overlay -->
                 <polygon points="50,5 90,27 90,73 50,95 10,73 10,27" fill="url(#goldShine)" opacity=".4"/>
-                <!-- Sparkles -->
                 <circle cx="78" cy="18" r="2.5" fill="#fff" opacity=".8">
                   <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite"/>
                 </circle>
@@ -537,7 +514,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div id="dashMissions" class="grid"></div>
       </section>
 
-      <!-- MISSIONS -->
       <section class="page" id="page-missions">
         <div class="page-head">
           <div><div class="eyebrow">Daftar aktivitas</div><h1>Misi</h1><p class="sub">Pilih aktivitas, buka link, lalu upload bukti. Owner akan mengonfirmasi sebelum poin masuk.</p></div>
@@ -545,7 +521,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div id="missionList" class="grid"></div>
       </section>
 
-      <!-- REDEEM -->
       <section class="page" id="page-redeem">
         <div class="page-head">
           <div><div class="eyebrow">Reward corner</div><h1>Redeem Robux</h1><p class="sub">Tukarkan poinmu. Permintaan akan diperiksa owner sebelum diproses melalui Game Pass.</p></div>
@@ -582,7 +557,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div class="card table-wrap" id="myRedeemHistory"></div>
       </section>
 
-      <!-- PROFILE -->
       <section class="page" id="page-profile">
         <div class="page-head">
           <div><div class="eyebrow">Akun kamu</div><h1>Profile</h1><p class="sub">Atur informasi akun dan keamanan password.</p></div>
@@ -611,7 +585,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div class="card table-wrap" id="profileHistory"></div>
       </section>
 
-      <!-- USERS (OWNER) -->
       <section class="page" id="page-users">
         <div class="page-head">
           <div><div class="eyebrow">Owner workspace</div><h1>Pengguna</h1><p class="sub">Lihat akun yang terdaftar dan hapus akun yang tidak diperlukan.</p></div>
@@ -626,7 +599,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         </div>
       </section>
 
-      <!-- MANAGE MISSIONS (OWNER) -->
       <section class="page" id="page-manage">
         <div class="page-head">
           <div><div class="eyebrow">Owner workspace</div><h1>Kelola misi</h1><p class="sub">Buat misi, tentukan link tujuan, poin, dan kuota peserta.</p></div>
@@ -647,7 +619,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div class="card table-wrap" id="ownerMissionTable"></div>
       </section>
 
-      <!-- SUBMISSIONS (OWNER) -->
       <section class="page" id="page-submissions">
         <div class="page-head">
           <div><div class="eyebrow">Owner workspace</div><h1>Konfirmasi misi</h1><p class="sub">Periksa bukti gambar yang diupload pengguna, lalu setujui atau tolak.</p></div>
@@ -655,7 +626,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
         <div class="card table-wrap" id="submissionTable"></div>
       </section>
 
-      <!-- REDEEM REQUESTS (OWNER) -->
       <section class="page" id="page-requests">
         <div class="page-head">
           <div><div class="eyebrow">Owner workspace</div><h1>Permintaan redeem</h1><p class="sub">Periksa permintaan dan perbarui status setelah tindakan dilakukan.</p></div>
@@ -664,7 +634,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
       </section>
     </div>
 
-    <!-- MOBILE NAV -->
     <nav class="mobile-nav" id="mobileNav">
       <button class="active" data-page="dashboard" onclick="go('dashboard')"><span>⌂</span>Home</button>
       <button data-page="missions" onclick="go('missions')"><span>◈</span>Misi</button>
@@ -674,16 +643,13 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   </main>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<!-- IMAGE MODAL -->
 <div id="imgModal" class="modal-bg" hidden onclick="closeImg(event)">
   <button class="modal-close" onclick="closeImg(event)">✕</button>
   <img id="imgModalSrc" alt="Bukti misi">
 </div>
 
-<!-- ================= FIREBASE ================= -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
@@ -704,7 +670,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   window.fireDB = { ref: (path) => ref(database, path), set: set, onValue: onValue };
 </script>
 
-<!-- ================= LOGIC ================= -->
 <script>
 const DBKEY='questly_rewards_v3';
 const SESSIONKEY='questly_session';
@@ -952,9 +917,9 @@ function renderMissionCards(target,limited){
 }
 
 // ==========================================
-// POPUP UPLOAD BUKTI - DIPERBAIKI
+// POPUP UPLOAD BUKTI - DIPERBAIKI TOTAL
 // ==========================================
-window.openSubmitMission = function(missionId) {
+function openSubmitMission(missionId) {
   const m = db.missions.find(x => x.id === missionId);
   const u = me();
 
@@ -979,25 +944,23 @@ window.openSubmitMission = function(missionId) {
     return toast('Kuota habis.');
   }
 
-  // Hapus modal lama jika ada
   const oldModal = document.getElementById('submitMissionModal');
   if (oldModal) oldModal.remove();
 
   const modal = document.createElement('div');
   modal.id = 'submitMissionModal';
-  modal.style.cssText = `
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    background:rgba(5,4,0,.88);
-    backdrop-filter:blur(6px);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:16px;
-    z-index:999999;
-  `;
+  modal.style.cssText = [
+    'position:fixed',
+    'top:0','left:0','right:0','bottom:0',
+    'width:100%','height:100%',
+    'background:rgba(5,4,0,.88)',
+    'backdrop-filter:blur(6px)',
+    'display:flex',
+    'align-items:center',
+    'justify-content:center',
+    'padding:16px',
+    'z-index:2147483647'
+  ].join(';');
 
   modal.innerHTML = `
     <div style="
@@ -1010,7 +973,6 @@ window.openSubmitMission = function(missionId) {
       max-height:90vh;
       overflow-y:auto;
       box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(255,215,0,.15);
-      animation:appear .3s ease;
     ">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <h3 style="margin:0;font-size:18px;color:#ffd700;">Upload Bukti Misi</h3>
@@ -1130,7 +1092,9 @@ window.openSubmitMission = function(missionId) {
 
     toast('Bukti berhasil dikirim!');
   };
-};
+}
+
+window.openSubmitMission = openSubmitMission;
 
 function renderPackages(){
   const packs=[{cost:1000,robux:5},{cost:2000,robux:10},{cost:10000,robux:50}];
@@ -1321,12 +1285,9 @@ window.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('click', function(event) {
   const button = event.target.closest('[data-submit-mission]');
   if (!button) return;
+  event.preventDefault();
   const missionId = button.getAttribute('data-submit-mission');
-  if (typeof window.openSubmitMission === 'function') {
-    window.openSubmitMission(missionId);
-  } else {
-    alert('Fungsi upload bukti tidak ditemukan. Periksa script.');
-  }
+  openSubmitMission(missionId);
 });
 </script>
 </body>
