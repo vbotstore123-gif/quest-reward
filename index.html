@@ -1567,7 +1567,7 @@ function renderAIChatOverlay(){
     <div class="ai-input-row">
       <input type="file" id="aiFile" accept="image/*" hidden onchange="window.aiHandleFile(this)">
       <button class="ai-attach-btn" id="aiAttachBtn" onclick="document.getElementById('aiFile').click()" title="Upload gambar">📎</button>
-      <input type="text" id="aiInput" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.aiSendMessage();}">
+      <input type="text" id="aiInput" placeholder="Tulis pesan...">
       <button class="ai-send-btn" id="aiSend" onclick="window.aiSendMessage()">Kirim</button>
     </div>
   `;
@@ -1785,6 +1785,14 @@ Jawab dengan gaya santai tapi profesional. Jangan pernah mengaku sebagai manusia
     if(sendBtn2) sendBtn2.disabled = false;
   }
 };
+
+// Enter key listener global untuk #aiInput — dipasang sekali, jadi selalu jalan walau overlay di-render ulang
+document.addEventListener('keydown', function(e){
+  if(e.target && e.target.id === 'aiInput' && e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    if(typeof window.aiSendMessage === 'function') window.aiSendMessage();
+  }
+});
 
 window.toggleHistoryPanel = function(open){
   const panel = document.getElementById('aiHistoryPanel');
