@@ -698,9 +698,42 @@ function defaultDB(){
 
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
+// ===== SANITIZE HELPER =====
+function sanitizeAIChats(data){
+  if(!data.aiChats || typeof data.aiChats !== 'object' || Array.isArray(data.aiChats)){
+    data.aiChats = {};
+  }
+  Object.keys(data.aiChats).forEach(userKey => {
+    const u = data.aiChats[userKey];
+    if(!u || typeof u !== 'object'){ data.aiChats[userKey] = { chats: [] }; return; }
+    if(!Array.isArray(u.chats)){
+      if(Array.isArray(u.messages) && u.messages.length){
+        u.chats = [{ id: 'c'+Date.now(), title: 'Percakapan Lama', messages: u.messages, createdAt: Date.now() }];
+      } else {
+        u.chats = [];
+      }
+      delete u.messages;
+    }
+    u.chats.forEach(c => {
+      if(!c || typeof c !== 'object'){ c = {}; }
+      if(!Array.isArray(c.messages)) c.messages = [];
+      if(!c.id) c.id = 'c'+Math.random().toString(36).slice(2,9);
+      if(!c.title) c.title = 'Chat Baru';
+      c.messages.forEach(m => {
+        if(!m || typeof m !== 'object') return;
+        if(!m.time) m.time = '';
+        if(!m.from) m.from = 'bot';
+        if(!m.text) m.text = '';
+        if(!m.image) m.image = '';
+      });
+    });
+  });
+  return data;
+}
+
 let db = safeParse(localStorage.getItem(DBKEY)) || defaultDB();
 db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
-if(!db.aiChats || typeof db.aiChats !== 'object' || Array.isArray(db.aiChats)) db.aiChats = {};
+db = sanitizeAIChats(db);
 if(!db.aiConfig || typeof db.aiConfig !== 'object'){
   db.aiConfig = { groqKey:'', enabled:false, model:'openai/gpt-oss-120b' };
 }
@@ -737,10 +770,9 @@ function syncFirebase(){
   window.fireDB.onValue(window.fireDB.ref('questly_data'), (snapshot) => {
     const data = snapshot.val();
     if(data) {
-      db = data;
+      db = sanitizeAIChats(data);
       window.db = db;
       db.users ||= []; db.missions ||= []; db.redeems ||= []; db.submissions ||= [];
-      if(!db.aiChats || typeof db.aiChats !== 'object' || Array.isArray(db.aiChats)) db.aiChats = {};
       if(!db.aiConfig || typeof db.aiConfig !== 'object') db.aiConfig = { groqKey:'', enabled:false, model:'openai/gpt-oss-120b' };
       db.aiConfig.groqKey = db.aiConfig.groqKey || '';
       db.aiConfig.enabled = !!db.aiConfig.enabled;
@@ -1456,14 +1488,13 @@ function ensureAIChats(username){
   if(!db.aiChats) db.aiChats = {};
   if(!db.aiChats[username]) db.aiChats[username] = { chats: [] };
   const u = db.aiChats[username];
-  if(!Array.isArray(u.chats)){
-    if(Array.isArray(u.messages) && u.messages.length){
-      u.chats = [{ id: genId('c'), title: 'Percakapan Lama', messages: u.messages, createdAt: Date.now() }];
-    } else {
-      u.chats = [];
-    }
-    delete u.messages;
-  }
+  if(!Array.isArray(u.chats)) u.chats = [];
+  u.chats.forEach(c => {
+    if(!c || typeof c !== 'object') c = {};
+    if(!Array.isArray(c.messages)) c.messages = [];
+    if(!c.id) c.id = 'c'+Math.random().toString(36).slice(2,9);
+    if(!c.title) c.title = 'Chat Baru';
+  });
   return u;
 }
 
@@ -1492,6 +1523,7 @@ function getActiveChat(){
       chat = createNewChat(current);
     }
   }
+  if(!Array.isArray(chat.messages)) chat.messages = [];
   return chat;
 }
 
@@ -1585,6 +1617,7 @@ window.renderAIMessagesAndHistory = function(){
   if(!msgBox || !listEl) return;
 
   const active = getActiveChat();
+  if(!Array.isArray(active.messages)) active.messages = [];
 
   if(!active.messages.length){
     msgBox.innerHTML = `
@@ -1685,7 +1718,6 @@ window.aiSendMessage = function(){
     const img = window.aiPendingImage || '';
     if(!text && !img){ return; }
 
-    // Ambil chat aktif LANGSUNG dari db (tanpa getActiveChat, tanpa closure)
     const _cur = window.current || current || localStorage.getItem('questly_session');
     const _db = window.db || db;
     if(!_cur || !_db){ alert('Data belum siap. Coba lagi.'); return; }
@@ -1698,7 +1730,6 @@ window.aiSendMessage = function(){
       uChats.chats.push({ id: 'c'+Date.now(), title: 'Chat Baru', messages: [], createdAt: Date.now() });
     }
 
-    // Cari chat aktif atau pakai yang pertama
     let chat = null;
     if(activeChatId){
       chat = uChats.chats.find(c => c.id === activeChatId);
@@ -1707,13 +1738,12 @@ window.aiSendMessage = function(){
       chat = uChats.chats[0];
       activeChatId = chat.id;
     }
+    if(!Array.isArray(chat.messages)) chat.messages = [];
 
-    // Auto title
     if(chat.messages.filter(m => m.from === 'user').length === 0 && text){
       chat.title = text.slice(0, 32) || 'Chat Baru';
     }
 
-    // Push pesan user
     chat.messages.push({
       id: 'am' + Date.now(),
       from: 'user',
@@ -1722,19 +1752,15 @@ window.aiSendMessage = function(){
       time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
     });
 
-    // Reset
     input.value = '';
     window.aiPendingImage = '';
     window.renderAIImagePreview();
     const f = document.getElementById('aiFile'); if(f) f.value = '';
 
-    // Save
     try { localStorage.setItem('questly_rewards_v3', JSON.stringify(_db)); } catch(e){}
 
-    // Render
     window.renderAIMessagesAndHistory();
 
-    // Cek API key
     const apiKey = (_db.aiConfig && _db.aiConfig.groqKey) ? _db.aiConfig.groqKey.trim() : '';
     const model = (_db.aiConfig && _db.aiConfig.model) ? _db.aiConfig.model : 'openai/gpt-oss-120b';
 
@@ -1751,7 +1777,6 @@ window.aiSendMessage = function(){
       return;
     }
 
-    // Disable & typing
     const sendBtn = document.getElementById('aiSend');
     if(sendBtn) sendBtn.disabled = true;
     const oldT = document.getElementById('aiTypingIndicator');
@@ -1763,7 +1788,6 @@ window.aiSendMessage = function(){
     msgBox.appendChild(typing);
     msgBox.scrollTop = msgBox.scrollHeight;
 
-    // Build messages
     const messages = [{
       role: 'system',
       content: 'Kamu adalah AI Assistant Questly, platform rewards Robux. Jawab ramah, jelas, singkat dalam Bahasa Indonesia. Bantu soal misi, upload bukti, redeem, dan pertanyaan umum.'
@@ -1775,7 +1799,6 @@ window.aiSendMessage = function(){
       if(content) messages.push({ role, content });
     });
 
-    // Fetch
     fetch(AI_URL, {
       method: 'POST',
       headers: {
@@ -1826,7 +1849,7 @@ window.aiSendMessage = function(){
 
   } catch(e){
     console.error('aiSendMessage fatal:', e);
-    alert('Error kirim pesan: ' + e.message);
+    toast('Error kirim pesan: ' + e.message);
   }
 };
 
