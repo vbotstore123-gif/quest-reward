@@ -698,7 +698,6 @@ function defaultDB(){
 
 function safeParse(str){ try{ return JSON.parse(str||'null'); }catch(e){ return null; } }
 
-// ===== SANITIZE HELPER =====
 function sanitizeAIChats(data){
   if(!data.aiChats || typeof data.aiChats !== 'object' || Array.isArray(data.aiChats)){
     data.aiChats = {};
@@ -1706,7 +1705,7 @@ window.clearAIImagePreview = function(){
 };
 
 // ==========================================
-// GLOBAL SEND FUNCTION (PASTI JALAN)
+// GLOBAL SEND FUNCTION (PASTI JALAN - FIXED)
 // ==========================================
 window.aiSendMessage = function(){
   try{
@@ -1730,6 +1729,7 @@ window.aiSendMessage = function(){
       uChats.chats.push({ id: 'c'+Date.now(), title: 'Chat Baru', messages: [], createdAt: Date.now() });
     }
 
+    // Resolve chat aktif: coba activeChatId → cari → fallback chats[0]
     let chat = null;
     if(activeChatId){
       chat = uChats.chats.find(c => c.id === activeChatId);
@@ -1738,6 +1738,8 @@ window.aiSendMessage = function(){
       chat = uChats.chats[0];
       activeChatId = chat.id;
     }
+    if(!chat) return;
+
     if(!Array.isArray(chat.messages)) chat.messages = [];
 
     if(chat.messages.filter(m => m.from === 'user').length === 0 && text){
