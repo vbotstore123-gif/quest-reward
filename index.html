@@ -21,28 +21,41 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
 html,body{
-  margin:0;padding:0;width:100%;height:100%;
+  margin:0;padding:0;width:100%;min-height:100%;
   background:var(--bg);color:var(--ink);
   font:15px/1.6 'Segoe UI',system-ui,-apple-system,sans-serif;
-  overflow:hidden;
+  overflow-x:hidden;
 }
 body{
   background-image:
     radial-gradient(ellipse at 20% 0%, rgba(255,215,0,.08) 0%, transparent 55%),
     radial-gradient(ellipse at 80% 100%, rgba(255,184,0,.06) 0%, transparent 55%);
-  display:flex;align-items:center;justify-content:center;padding:24px;
+  display:flex;align-items:center;justify-content:center;
+  padding:36px 20px;
 }
+
 .maint-wrap{
-  width:100%;max-width:520px;display:flex;flex-direction:column;
-  align-items:center;text-align:center;position:relative;z-index:1;
+  width:100%;max-width:560px;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;position:relative;z-index:1;
   animation:wrapIn 1s cubic-bezier(.2,.9,.3,1) both;
 }
 @keyframes wrapIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
 /* ROBOT */
-.robot-stage{position:relative;width:220px;height:220px;margin-bottom:8px;display:grid;place-items:center;}
-.robot{width:160px;height:160px;animation:robotBob 4.5s ease-in-out infinite;filter:drop-shadow(0 20px 40px rgba(0,0,0,.55));}
-@keyframes robotBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.robot-stage{
+  position:relative;width:220px;height:220px;
+  margin-bottom:8px;display:grid;place-items:center;
+}
+.robot{
+  width:160px;height:160px;
+  animation:robotBob 4.5s ease-in-out infinite;
+  filter:drop-shadow(0 20px 40px rgba(0,0,0,.55));
+}
+@keyframes robotBob{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-10px) rotate(2deg)}
+}
 .robot svg{width:100%;height:100%;display:block;overflow:visible;}
 .robot .bulb{animation:bulbPulse 2.2s ease-in-out infinite;transform-origin:50% 50%;}
 @keyframes bulbPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
@@ -53,142 +66,254 @@ body{
 .robot .arm-l{transform-origin:22px 44px;animation:armWave 3.4s ease-in-out infinite;}
 @keyframes armWave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-12deg)}}
 
-.float-gear{position:absolute;width:38px;height:38px;opacity:.55;animation:gearFloat 6s ease-in-out infinite;}
+.float-gear{
+  position:absolute;width:38px;height:38px;
+  opacity:.55;animation:gearFloat 6s ease-in-out infinite;
+}
 .float-gear.g1{top:8px;left:0;animation-delay:.2s}
 .float-gear.g2{top:34px;right:-2px;animation-delay:1.4s;width:30px;height:30px}
 .float-gear.g3{bottom:14px;left:12px;animation-delay:2.6s;width:26px;height:26px}
-@keyframes gearFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(25deg)}}
+@keyframes gearFloat{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-12px) rotate(25deg)}
+}
+
+/* STATUS BADGE */
+.status-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;
+  background:var(--paper2);
+  border:1px solid var(--line);
+  border-radius:30px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:14px;
+  animation:fadeUp .6s .2s backwards;
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+.status-badge .live-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 12px var(--gold);
+  animation:livePulse 1.5s ease-in-out infinite;
+  position:relative;
+}
+.status-badge .live-dot:after{
+  content:"";position:absolute;inset:-4px;
+  border-radius:50%;border:1px solid var(--gold);
+  animation:liveRing 1.5s ease-out infinite;
+}
+@keyframes livePulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.2);opacity:.7}
+}
+@keyframes liveRing{
+  0%{transform:scale(1);opacity:.8}
+  100%{transform:scale(2);opacity:0}
+}
 
 .maint-title{
-  font-size:clamp(26px,5vw,38px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin:12px 0 10px;
+  font-size:clamp(26px,5vw,40px);
+  font-weight:900;
+  letter-spacing:-1px;
+  line-height:1.1;
+  margin:0 0 10px;
   background:linear-gradient(135deg,#f5e6b8 20%,var(--gold) 70%,var(--gold2) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:fadeUp .6s .3s backwards;
 }
-.maint-sub{font-size:14px;color:var(--muted);max-width:420px;margin:0 0 22px;line-height:1.65;}
+.maint-sub{
+  font-size:14px;
+  color:var(--muted);
+  max-width:440px;
+  margin:0 0 24px;
+  line-height:1.65;
+  animation:fadeUp .6s .4s backwards;
+}
 
-/* PROGRESS */
-.progress-card{
+/* WHAT'S HAPPENING */
+.whats{
   width:100%;
+  margin-bottom:22px;
+}
+.whats-title{
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:800;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:12px;
+  justify-content:center;
+}
+.whats-title:before,
+.whats-title:after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--line),transparent);
+  max-width:80px;
+}
+.whats-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.what-card{
   background:linear-gradient(145deg,var(--paper) 0%,var(--bg2) 100%);
   border:1px solid var(--line);
-  border-radius:18px;padding:18px 20px;
-  box-shadow:0 12px 40px rgba(0,0,0,.5);
-  margin-bottom:16px;position:relative;overflow:hidden;
-}
-.progress-card:before{
-  content:"";position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6;
-}
-.progress-row{
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.5px;
-  text-transform:uppercase;margin-bottom:9px;
-}
-.progress-row span:last-child{
-  color:var(--gold);font-variant-numeric:tabular-nums;
-  min-width:44px;text-align:right;transition:color .3s;
-}
-.progress-track{
-  width:100%;height:8px;background:var(--bg);
-  border-radius:20px;overflow:hidden;position:relative;
-  border:1px solid var(--line);
-}
-.progress-fill{
-  height:100%;width:0%;border-radius:20px;
-  background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold2));
-  box-shadow:0 0 14px var(--gold-glow);
-  position:relative;
-  transition:width 1.2s cubic-bezier(.4,0,.2,1);
-}
-.progress-fill:after{
-  content:"";position:absolute;top:0;left:0;right:0;bottom:0;
-  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.35) 50%,transparent 100%);
-  background-size:200% 100%;
-  animation:shimmer 1.8s linear infinite;border-radius:20px;
-}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-.progress-note{
-  font-size:11px;color:var(--muted);margin-top:10px;
-  display:flex;align-items:center;gap:6px;justify-content:center;
-  min-height:16px;transition:opacity .3s;
-}
-.progress-note .dot{
-  width:6px;height:6px;border-radius:50%;background:var(--gold);
-  animation:dotPulse 1.4s ease-in-out infinite;flex-shrink:0;
-}
-@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
-
-/* STAGE INDICATORS — kuning saat tercapai */
-.progress-stages{
-  display:flex;justify-content:space-between;margin-top:12px;gap:4px;
-}
-.stage{
-  flex:1;text-align:center;font-size:8px;letter-spacing:.5px;
-  text-transform:uppercase;color:var(--muted);font-weight:750;
-  position:relative;padding-top:9px;
-  opacity:.35;
-  transition:opacity .4s,color .4s;
-}
-.stage:before{
-  content:"";position:absolute;top:0;left:50%;
-  transform:translateX(-50%);
-  width:6px;height:6px;border-radius:50%;
-  background:var(--muted);
-  transition:background .4s,box-shadow .4s,transform .4s;
-}
-.stage.active{
-  opacity:1;
-  color:var(--gold);
-}
-.stage.active:before{
-  background:var(--gold);
-  box-shadow:0 0 10px var(--gold),0 0 20px var(--gold-glow);
-  transform:translateX(-50%) scale(1.3);
-}
-.stage.done{
-  opacity:1;
-  color:var(--gold3);
-}
-.stage.done:before{
-  background:var(--gold3);
-  box-shadow:0 0 6px var(--gold-glow);
-}
-
-/* COUNTDOWN */
-.countdown{display:flex;gap:10px;margin-bottom:18px;width:100%;justify-content:center;}
-.cd-box{
-  flex:1;max-width:92px;
-  background:linear-gradient(145deg,var(--paper) 0%,var(--bg2) 100%);
-  border:1px solid var(--line);border-radius:14px;padding:12px 6px;
-  box-shadow:0 8px 22px rgba(0,0,0,.35);
+  border-radius:14px;
+  padding:14px 10px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:8px;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
   position:relative;overflow:hidden;
-  animation:cdPop .5s cubic-bezier(.2,.9,.3,1) backwards;
+  animation:fadeUp .6s backwards;
 }
-.cd-box:nth-child(1){animation-delay:.15s}
-.cd-box:nth-child(2){animation-delay:.25s}
-.cd-box:nth-child(3){animation-delay:.35s}
-.cd-box:nth-child(4){animation-delay:.45s}
-@keyframes cdPop{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
-.cd-num{font-size:24px;font-weight:900;color:var(--gold);letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1;}
-.cd-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:750;margin-top:5px;}
+.what-card:nth-child(1){animation-delay:.5s}
+.what-card:nth-child(2){animation-delay:.6s}
+.what-card:nth-child(3){animation-delay:.7s}
+.what-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--gold3);
+  box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 20px var(--gold-glow);
+}
+.what-card:before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:.5;
+}
+.what-icon{
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border-radius:11px;
+  background:var(--gold-bg, #3d3200);
+  border:1px solid var(--line);
+  position:relative;
+}
+.what-icon svg{
+  width:22px;height:22px;
+  display:block;
+}
+.what-title{
+  font-size:12px;
+  font-weight:800;
+  color:var(--gold);
+  letter-spacing:.2px;
+}
+.what-desc{
+  font-size:10px;
+  color:var(--muted);
+  line-height:1.4;
+  text-align:center;
+}
 
-.maint-foot{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7;}
-.maint-foot a{color:var(--gold);text-decoration:none;font-weight:750;border-bottom:1px dashed var(--gold3);transition:.2s;}
-.maint-foot a:hover{color:var(--gold2);border-bottom-style:solid;}
+/* FOOTER */
+.maint-foot{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+  animation:fadeUp .6s .95s backwards;
+}
+.maint-foot a{
+  color:var(--gold);
+  text-decoration:none;
+  font-weight:750;
+  border-bottom:1px dashed var(--gold3);
+  transition:.2s;
+}
+.maint-foot a:hover{
+  color:var(--gold2);
+  border-bottom-style:solid;
+}
+.clock-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-bottom:6px;
+  font-size:10px;
+  color:var(--muted);
+  font-weight:750;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.clock-row .clock-time{
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+  font-weight:900;
+  font-size:11px;
+}
 
-.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(60px);opacity:.35;z-index:0;}
-.orb.o1{width:280px;height:280px;background:radial-gradient(circle,rgba(255,215,0,.5),transparent 70%);top:-80px;left:-60px;animation:orbDrift 14s ease-in-out infinite alternate;}
-.orb.o2{width:240px;height:240px;background:radial-gradient(circle,rgba(255,184,0,.4),transparent 70%);bottom:-70px;right:-50px;animation:orbDrift 18s ease-in-out infinite alternate-reverse;}
-@keyframes orbDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,30px) scale(1.15)}}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
 
-.ticker{width:100%;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:4px 0 18px;background:rgba(30,24,0,.5);position:relative;}
-.ticker-track{display:flex;gap:32px;white-space:nowrap;animation:tickerScroll 22s linear infinite;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:750;}
+/* BACKGROUND ORBS */
+.orb{
+  position:fixed;border-radius:50%;
+  pointer-events:none;filter:blur(60px);
+  opacity:.35;z-index:0;
+}
+.orb.o1{
+  width:280px;height:280px;
+  background:radial-gradient(circle,rgba(255,215,0,.5),transparent 70%);
+  top:-80px;left:-60px;
+  animation:orbDrift 14s ease-in-out infinite alternate;
+}
+.orb.o2{
+  width:240px;height:240px;
+  background:radial-gradient(circle,rgba(255,184,0,.4),transparent 70%);
+  bottom:-70px;right:-50px;
+  animation:orbDrift 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes orbDrift{
+  from{transform:translate(0,0) scale(1)}
+  to{transform:translate(40px,30px) scale(1.15)}
+}
+
+/* TICKER */
+.ticker{
+  width:100%;overflow:hidden;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:8px 0;
+  margin:0 0 18px;
+  background:rgba(30,24,0,.5);
+  position:relative;
+  animation:fadeUp .6s .15s backwards;
+}
+.ticker-track{
+  display:flex;gap:32px;white-space:nowrap;
+  animation:tickerScroll 22s linear infinite;
+  font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);
+  font-weight:750;
+}
 .ticker-track span{flex-shrink:0}
-.ticker-track span b{color:var(--gold);font-weight:900;margin-right:6px}
-@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-track span b{
+  color:var(--gold);font-weight:900;margin-right:6px;
+}
+@keyframes tickerScroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
 
-.sparkle{position:fixed;pointer-events:none;width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0;z-index:2;animation:sparkleRise 6s linear infinite;}
+/* SPARKLE */
+.sparkle{
+  position:fixed;pointer-events:none;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--gold);opacity:0;z-index:2;
+  animation:sparkleRise 6s linear infinite;
+}
 .sparkle.s1{left:12%;bottom:-10px;animation-delay:0s}
 .sparkle.s2{left:38%;bottom:-10px;animation-delay:1.4s;width:4px;height:4px}
 .sparkle.s3{left:62%;bottom:-10px;animation-delay:2.8s}
@@ -200,16 +325,15 @@ body{
   100%{opacity:0;transform:translateY(-110vh) scale(1.2)}
 }
 
+/* RESPONSIVE */
 @media(max-width:480px){
-  body{padding:18px}
+  body{padding:28px 16px}
   .robot-stage{width:170px;height:170px}
   .robot{width:130px;height:130px}
   .maint-title{font-size:24px}
-  .cd-num{font-size:20px}
-  .cd-box{padding:10px 4px}
-  .cd-label{font-size:8px;letter-spacing:1px}
-  .progress-card{padding:15px 16px}
-  .stage{font-size:7px}
+  .whats-grid{grid-template-columns:1fr;gap:8px}
+  .what-card{flex-direction:row;text-align:left;padding:12px 14px;gap:12px}
+  .what-desc{text-align:left}
 }
 </style>
 </head>
@@ -226,6 +350,7 @@ body{
 
 <div class="maint-wrap">
 
+  <!-- ROBOT -->
   <div class="robot-stage">
     <svg class="float-gear g1" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
       <g fill="#ffb800" opacity=".8">
@@ -314,6 +439,7 @@ body{
     </div>
   </div>
 
+  <!-- TICKER -->
   <div class="ticker">
     <div class="ticker-track">
       <span><b>✦</b> SYSTEM UPGRADE IN PROGRESS</span>
@@ -331,40 +457,64 @@ body{
     </div>
   </div>
 
+  <!-- STATUS BADGE -->
+  <div class="status-badge">
+    <span class="live-dot"></span>
+    <span>Maintenance in progress</span>
+  </div>
+
+  <!-- TITLE -->
   <h1 class="maint-title">We'll be right back</h1>
   <p class="maint-sub">
     Questly sedang dalam tahap pemeliharaan sistem untuk meningkatkan keamanan dan performa.
     Kami akan kembali secepatnya. Terima kasih atas kesabaranmu.
   </p>
 
-  <div class="progress-card">
-    <div class="progress-row">
-      <span>Maintenance Progress</span>
-      <span id="progressPct">0%</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-    <div class="progress-note">
-      <span class="dot"></span>
-      <span id="progressText">Preparing...</span>
-    </div>
-    <div class="progress-stages">
-      <div class="stage" id="stage1">Prepare</div>
-      <div class="stage" id="stage2">Deploy</div>
-      <div class="stage" id="stage3">Testing</div>
-      <div class="stage" id="stage4">Finalize</div>
+  <!-- WHAT'S HAPPENING -->
+  <div class="whats">
+    <div class="whats-title">What's happening</div>
+    <div class="whats-grid">
+      <div class="what-card">
+        <div class="what-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 L4 6 L4 12 C4 16.5 7.5 20.3 12 22 C16.5 20.3 20 16.5 20 12 L20 6 Z"/>
+            <path d="M9 12 L11 14 L15 10"/>
+          </svg>
+        </div>
+        <div class="what-title">Security</div>
+        <div class="what-desc">Upgrading protection &amp; firewall</div>
+      </div>
+      <div class="what-card">
+        <div class="what-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="what-title">Performance</div>
+        <div class="what-desc">Faster response &amp; loading</div>
+      </div>
+      <div class="what-card">
+        <div class="what-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="8" width="16" height="12" rx="2"/>
+            <circle cx="9" cy="14" r="1.5" fill="#ffd700"/>
+            <circle cx="15" cy="14" r="1.5" fill="#ffd700"/>
+            <path d="M9 4 L12 8 L15 4"/>
+          </svg>
+        </div>
+        <div class="what-title">AI Assistant</div>
+        <div class="what-desc">Smarter &amp; more accurate</div>
+      </div>
     </div>
   </div>
 
-  <div class="countdown">
-    <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-label">Days</div></div>
-    <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-label">Hours</div></div>
-    <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-label">Mins</div></div>
-    <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">Secs</div></div>
-  </div>
-
+  <!-- FOOTER -->
   <div class="maint-foot">
+    <div class="clock-row">
+      <span>Local Time</span>
+      <span class="clock-time" id="clockTime">00:00:00</span>
+      <span>WIB</span>
+    </div>
     Ada pertanyaan? Hubungi support<br>
     <a href="mailto:admin@questly.example">t.me/questlysupport</a>
   </div>
@@ -373,147 +523,21 @@ body{
 
 <script>
 // ============================================================
-// WAKTU MAINTENANCE — ubah 2 baris ini sesuai jadwal
+// CLOCK (WIB)
 // ============================================================
-var MAINT_START = new Date(Date.now() - (10 * 60 * 1000)); // 10 menit lalu
-var MAINT_END   = new Date(Date.now() + (2 * 24 * 60 * 60 * 1000)); // 2 hari lagi
-
-// ============================================================
-// TAHAPAN
-// ============================================================
-var STAGES = [
-  { pct: 0,  text: 'Preparing...' },
-  { pct: 25, text: 'Deploying new build...' },
-  { pct: 55, text: 'Running system tests...' },
-  { pct: 85, text: 'Finalizing configuration...' },
-  { pct: 100,text: 'Maintenance complete. Reloading...' }
-];
-
-function pad(n){ return n < 10 ? '0' + n : '' + n; }
-
-// ============================================================
-// PROGRESS DIHITUNG DARI WAKTU NYATA
-// Mulai dari 0% → naik pelan-pelan (easing) → 100%
-// ============================================================
-function calculateProgress(){
-  var now = Date.now();
-  var start = MAINT_START.getTime();
-  var end   = MAINT_END.getTime();
-  var total = end - start;
-  if(total <= 0) return 100;
-
-  var elapsed = now - start;
-  if(elapsed < 0) elapsed = 0;
-
-  var raw = elapsed / total; // 0..1
-  if(raw > 1) raw = 1;
-
-  // Easing: mulai lambat di awal, cepat di tengah, lambat di akhir
-  // Biar terasa halus dan natural
-  var eased = raw < 0.5
-    ? 2 * raw * raw             // 0..0.5 → 0..0.5 (quad)
-    : 1 - Math.pow(-2 * raw + 2, 2) / 2; // 0.5..1 → 0.5..1 (quad out)
-
-  return Math.min(100, eased * 100);
+function updateClock(){
+  var now = new Date();
+  var wib = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (7 * 3600000));
+  var h = wib.getHours();
+  var m = wib.getMinutes();
+  var s = wib.getSeconds();
+  var pad = function(n){ return n < 10 ? '0' + n : '' + n; };
+  var el = document.getElementById('clockTime');
+  if(el) el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
 }
 
-// ============================================================
-// TENTUKAN TAHAP AKTIF
-// ============================================================
-function getStage(pct){
-  var current = STAGES[0];
-  for(var i = 0; i < STAGES.length; i++){
-    if(pct >= STAGES[i].pct) current = STAGES[i];
-  }
-  return current;
-}
-
-// ============================================================
-// UPDATE PROGRESS BAR + STAGES
-// ============================================================
-function updateProgressUI(){
-  var pct = calculateProgress();
-  var pctRounded = Math.floor(pct);
-
-  var fill = document.getElementById('progressFill');
-  if(fill) fill.style.width = pct + '%';
-
-  var lbl = document.getElementById('progressPct');
-  if(lbl) lbl.textContent = pctRounded + '%';
-
-  var stage = getStage(pctRounded);
-  var txt = document.getElementById('progressText');
-  if(txt){
-    if(txt.textContent !== stage.text){
-      txt.style.opacity = '0';
-      setTimeout(function(){
-        txt.textContent = stage.text;
-        txt.style.opacity = '1';
-      }, 200);
-    }
-  }
-
-  // Update stage indicators
-  var thresholds = [0, 25, 55, 85]; // pct batas tiap tahap
-  for(var i = 0; i < 4; i++){
-    var el = document.getElementById('stage' + (i + 1));
-    if(!el) continue;
-
-    el.classList.remove('active','done');
-
-    if(pctRounded >= thresholds[i] && pctRounded < (thresholds[i + 1] || 101)){
-      // Tahap sedang aktif
-      el.classList.add('active');
-    } else if(i < 3 && pctRounded >= thresholds[i + 1]){
-      // Tahap sudah lewat → done (kuning redup)
-      el.classList.add('done');
-    } else if(i === 3 && pctRounded >= 100){
-      // Tahap terakhir selesai
-      el.classList.add('done');
-    }
-  }
-}
-
-// ============================================================
-// COUNTDOWN
-// ============================================================
-function updateCountdown(){
-  var now = Date.now();
-  var diff = MAINT_END.getTime() - now;
-  if(diff < 0) diff = 0;
-
-  var days  = Math.floor(diff / (1000 * 60 * 60 * 24));
-  var hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  var mins  = Math.floor((diff / (1000 * 60)) % 60);
-  var secs  = Math.floor((diff / 1000) % 60);
-
-  var elD = document.getElementById('cdDays');
-  var elH = document.getElementById('cdHours');
-  var elM = document.getElementById('cdMins');
-  var elS = document.getElementById('cdSecs');
-  if(elD) elD.textContent = pad(days);
-  if(elH) elH.textContent = pad(hours);
-  if(elM) elM.textContent = pad(mins);
-  if(elS) elS.textContent = pad(secs);
-}
-
-// ============================================================
-// INIT — mulai dari 0%
-// ============================================================
-function init(){
-  // Set awal 0% dulu, biar transisi CSS terlihat dari 0
-  var fill = document.getElementById('progressFill');
-  if(fill){ fill.style.width = '0%'; fill.style.transition = 'none'; }
-  setTimeout(function(){
-    if(fill) fill.style.transition = 'width 1.2s cubic-bezier(.4,0,.2,1)';
-  }, 50);
-  updateProgressUI();
-  updateCountdown();
-}
-
-init();
-setInterval(updateProgressUI, 1000);
-setInterval(updateCountdown, 1000);
+updateClock();
+setInterval(updateClock, 1000);
 
 // ============================================================
 // PARALLAX ORBS
@@ -526,18 +550,6 @@ window.addEventListener('mousemove', function(e){
     orb.style.transform = 'translate(' + (x * factor) + 'px,' + (y * factor) + 'px)';
   });
 });
-
-// ============================================================
-// AUTO RELOAD saat selesai
-// ============================================================
-setTimeout(function(){
-  var check = setInterval(function(){
-    if(Date.now() >= MAINT_END.getTime()){
-      clearInterval(check);
-      location.reload();
-    }
-  }, 1000);
-}, 1000);
 </script>
 
 </body>
